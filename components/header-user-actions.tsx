@@ -85,19 +85,19 @@ export function HeaderUserActions({
   // Signed-out header actions
   if (!user) {
     return (
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
         <Link
           href="/bookmarks"
           aria-label="Saved studies"
           title="Saved studies"
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
         >
           <Bookmark aria-hidden="true" className="h-4 w-4" />
         </Link>
 
         <Link
           href="/auth/login"
-          className="inline-flex h-9 items-center rounded-full bg-edu-teal px-4 text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark"
+          className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-edu-teal px-3.5 text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark sm:px-4"
         >
           Sign in
         </Link>
@@ -111,7 +111,7 @@ export function HeaderUserActions({
   const isStaff = normalizedRole === "admin" || normalizedRole === "faculty";
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
       {/* Facebook-style Bell dropdown */}
       <NotificationsDropdown
         initialUnreadCount={unreadCount}
@@ -131,13 +131,13 @@ export function HeaderUserActions({
         href="/bookmarks"
         aria-label="Saved studies"
         title="Saved studies"
-        className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
       >
         <Bookmark aria-hidden="true" className="h-4 w-4" />
       </Link>
 
       {/* Account dropdown */}
-      <div ref={accountMenuRef} className="relative">
+      <div ref={accountMenuRef} className="relative shrink-0">
         <button
           type="button"
           onClick={() =>
@@ -145,7 +145,7 @@ export function HeaderUserActions({
           }
           aria-expanded={openMenu === "account"}
           aria-haspopup="menu"
-          className="inline-flex h-9 max-w-[160px] items-center gap-1.5 rounded-full bg-edu-teal px-3.5 text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark"
+          className="inline-flex h-9 max-w-[112px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-edu-teal px-2.5 text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark sm:max-w-[160px] sm:gap-1.5 sm:px-3.5"
         >
           <span className="truncate">{displayName}</span>
           <ChevronDown
