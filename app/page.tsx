@@ -1,58 +1,648 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
-import Link from "next/link";
 import { Suspense } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  FileText,
+  GraduationCap,
+  Layers,
+  Search,
+  Users,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import {
+  HeroCardDeck,
+  type HeroDeckCard,
+} from "@/components/hero-card-deck";
 
-export default function Home() {
+type ProgramRelation = { code: string } | { code: string }[] | null;
+
+type RecentStudy = {
+  id: string;
+  title: string;
+  abstract: string | null;
+  authors: string[] | null;
+  school_year: string | null;
+  year: number;
+  programs: ProgramRelation;
+};
+
+function getProgramCode(program: ProgramRelation): string {
+  if (!program) return "COED";
+  return Array.isArray(program) ? (program[0]?.code ?? "COED") : program.code;
+}
+
+// Short uppercase labels for the 01–10 research area rows
+const AREA_SHORT_LABELS: Record<string, string> = {
+  vmgo: "VMGO",
+  faculty: "FACULTY",
+  curriculum: "CURRICULUM",
+  "student-support": "STUDENT SUPPORT",
+  support: "STUDENT SUPPORT",
+  research: "RESEARCH",
+  extension: "EXTENSION",
+  library: "LIBRARY",
+  facilities: "FACILITIES",
+  "physical-plant": "FACILITIES",
+  laboratories: "LABORATORIES",
+  administration: "ADMINISTRATION",
+};
+
+function getAreaShortLabel(slug: string, sortOrder: number): string {
+  const key = slug.toLowerCase();
+  if (AREA_SHORT_LABELS[key]) return AREA_SHORT_LABELS[key];
+  return `AREA ${String(sortOrder).padStart(2, "0")}`;
+}
+
+// 4 colorful folder-tab navigation cards
+const FOLDER_CARDS = [
+  {
+    title: "By program",
+    description: "Research from each Education program.",
+    cta: "Explore programs",
+    href: "/browse?view=program",
+    icon: GraduationCap,
+    surface: "bg-edu-teal text-edu-cream border-[#0B4A53]",
+    tab: "bg-edu-teal",
+    iconBox: "text-edu-gold",
+    descText: "text-[#C8D8D8]",
+    divider: "border-white/15",
+    ctaText: "text-edu-cream",
+  },
+  {
+    title: "By school year",
+    description: "See studies from each school year.",
+    cta: "Browse years",
+    href: "/browse?view=year",
+    icon: Calendar,
+    surface: "bg-edu-mint text-edu-teal border-[#CBE0DC]",
+    tab: "bg-edu-mint",
+    iconBox: "text-edu-teal",
+    descText: "text-[#3D6064]",
+    divider: "border-black/10",
+    ctaText: "text-edu-teal",
+  },
+  {
+    title: "By author",
+    description: "Find studies by student or adviser.",
+    cta: "Meet the authors",
+    href: "/browse?view=author",
+    icon: Users,
+    surface: "bg-edu-gold text-edu-teal border-[#DFAD47]",
+    tab: "bg-edu-gold",
+    iconBox: "text-edu-teal",
+    descText: "text-[#4D451F]",
+    divider: "border-black/10",
+    ctaText: "text-edu-teal",
+  },
+  {
+    title: "By research area",
+    description: "All ten research areas in one place.",
+    cta: "Explore areas",
+    href: "/research-areas",
+    icon: Layers,
+    surface: "bg-edu-peach text-edu-teal border-[#EBC6B5]",
+    tab: "bg-edu-peach",
+    iconBox: "text-edu-coral",
+    descText: "text-[#634E46]",
+    divider: "border-black/10",
+    ctaText: "text-edu-coral",
+  },
+] as const;
+
+async function HomepageData() {
+  const supabase = await createClient();
+
+  // Fetch all homepage datasets in parallel
+  const [
+    { data: areas },
+    { data: programs },
+    { data: recentStudies },
+    { data: publishedMeta },
+    { data: announcements },
+    { data: recentSearches },
+  ] = await Promise.all([
+    supabase
+      .from("areas")
+      .select("id, slug, name, sort_order")
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("programs")
+      .select("id, code, name")
+      .order("id", { ascending: true }),
+    supabase
+      .from("studies")
+      .select(
+        "id, title, abstract, authors, school_year, year, programs(code)",
+      )
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase.from("studies").select("authors, year").eq("status", "published"),
+    supabase
+      .from("announcements")
+      .select("id, title, body, created_at")
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase
+      .from("recent_searches")
+      .select("query, last_searched_at")
+      .order("last_searched_at", { ascending: false })
+      .limit(4),
+  ]);
+
+  const programList = programs ?? [];
+  const areaList = areas ?? [];
+  const recentList = (recentStudies ?? []) as RecentStudy[];
+  const announcementList = announcements ?? [];
+
+  // Dynamic global recent searches from Supabase RPC
+  const recentSearchTerms = (recentSearches ?? [])
+    .map((row) => (typeof row.query === "string" ? row.query.trim() : ""))
+    .filter((term) => term.length > 0)
+    .slice(0, 4);
+
+  const hasRecentSearches = recentSearchTerms.length > 0;
+
+  // Map up to 3 newest published studies into the hero rotating card deck
+  const heroDeckCards: HeroDeckCard[] = recentList.slice(0, 3).map((study) => {
+    const authors =
+      Array.isArray(study.authors) && study.authors.length > 0
+        ? study.authors.join(", ")
+        : "Unknown author";
+
+    return {
+      id: study.id,
+      programCode: getProgramCode(study.programs),
+      researchType: "RESEARCH",
+      yearLabel: study.school_year || String(study.year),
+      title: study.title,
+      authors,
+      abstract: study.abstract ?? undefined,
+      href: `/studies/${study.id}`,
+    };
+  });
+
+  // Compute live statistics from published studies only
+  const totalStudies = publishedMeta?.length ?? 0;
+  const years = (publishedMeta ?? [])
+    .map((item) => item.year)
+    .filter((y): y is number => typeof y === "number");
+  const yearsCovered =
+    years.length === 0
+      ? "—"
+      : Math.min(...years) === Math.max(...years)
+        ? String(Math.min(...years))
+        : `${Math.min(...years)}–${Math.max(...years)}`;
+
+  const uniqueAuthors = new Set<string>();
+  for (const row of publishedMeta ?? []) {
+    if (Array.isArray(row.authors)) {
+      for (const name of row.authors) {
+        const cleaned = name.trim().toLowerCase();
+        if (cleaned) uniqueAuthors.add(cleaned);
+      }
+    }
+  }
+
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
+    <>
+      {/* 1. V4 Deep Forest Teal Hero */}
+      <section className="overflow-hidden bg-edu-teal text-edu-cream">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-20">
+          {/* Left column: headline + search */}
+          <div className="edu-fade-up">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-edu-gold">
+              The BISCAST Research Archive
+            </p>
+
+            <h1 className="mt-4 text-4xl font-extrabold leading-[1.03] tracking-tight text-edu-cream sm:text-6xl">
+              Research that
+              <span className="font-editorial block text-[1.16em] font-normal italic leading-[0.98] tracking-normal text-edu-cream">
+                moves education
+              </span>
+              <span className="relative inline-block pb-2 text-edu-gold">
+                forward.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 220 16"
+                  fill="none"
+                  className="pointer-events-none absolute -bottom-1 left-0 h-3.5 w-full"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M3 12C58 4 148 2 217 9"
+                    stroke="var(--edu-coral)"
+                    strokeWidth="4.5"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h1>
+
+            <p className="mt-6 max-w-lg text-sm leading-relaxed text-[#C8D8D8] sm:text-base">
+              Explore completed undergraduate research from the College of
+              Education.
+            </p>
+
+            {/* Search bar */}
+            <form
+              action="/browse"
+              method="get"
+              className="mt-8 flex max-w-xl items-center rounded-full bg-white p-1.5 shadow-xl focus-within:ring-2 focus-within:ring-edu-gold"
+            >
+              <Search
+                aria-hidden="true"
+                className="ml-3.5 h-4 w-4 shrink-0 text-[#5E7478]"
+              />
+              <input
+                type="text"
+                name="q"
+                placeholder="Search by title, author, keyword, or program..."
+                className="w-full min-w-0 bg-transparent px-3 py-2 text-sm text-edu-teal placeholder:text-[#7D9194] focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-edu-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#BE4528]"
+              >
+                <span>Search</span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              </button>
+            </form>
+
+            {/* Dynamic global recent searches (falls back to Jump to programs) */}
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="mr-1 font-medium text-[#A9C0C2]">
+                {hasRecentSearches ? "Recent:" : "Jump to"}
+              </span>
+              {hasRecentSearches
+                ? recentSearchTerms.map((term) => (
+                    <Link
+                      key={term.toLowerCase()}
+                      href={`/browse?q=${encodeURIComponent(term)}`}
+                      className="rounded-md border border-[#2A5C63] bg-[#0B464E] px-3 py-1 font-semibold text-edu-cream transition-colors hover:border-edu-gold hover:text-edu-gold"
+                    >
+                      {term}
+                    </Link>
+                  ))
+                : programList.map((program) => (
+                    <Link
+                      key={program.id}
+                      href={`/browse?program=${encodeURIComponent(program.code)}`}
+                      className="rounded-md border border-[#2A5C63] bg-[#0B464E] px-3 py-1 font-semibold uppercase tracking-wide text-edu-cream transition-colors hover:border-edu-gold hover:text-edu-gold"
+                    >
+                      {program.code}
+                    </Link>
+                  ))}
+            </div>
+          </div>
+
+          {/* Right column: rotating 3-card deck */}
+          <div className="edu-fade-up">
+            <HeroCardDeck cards={heroDeckCards} />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Stats Bar */}
+      <section className="border-b border-[#E6E1D6] bg-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-6 px-4 py-8 sm:px-6 md:grid-cols-4">
+          <div>
+            <p className="text-3xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+              {totalStudies}
+            </p>
+            <p className="mt-1 text-xs text-[#5E7478]">Published studies</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+              {String(programList.length).padStart(2, "0")}
+            </p>
+            <p className="mt-1 text-xs text-[#5E7478]">Education programs</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+              {yearsCovered}
+            </p>
+            <p className="mt-1 text-xs text-[#5E7478]">Years covered</p>
+          </div>
+          <div>
+            <p className="text-3xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+              {uniqueAuthors.size}
+            </p>
+            <p className="mt-1 text-xs text-[#5E7478]">Student researchers</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Warm Cream Canvas */}
+      <div className="mx-auto max-w-6xl space-y-20 px-4 py-14 sm:px-6 sm:py-16">
+        {/* 3. Folder-Tab Cards */}
+        <section>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
+            Start exploring
+          </p>
+          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+            Find the research you need.
+          </h2>
+          <p className="mt-1.5 text-sm text-[#5E7478]">
+            Open a folder to browse by program, year, author, or area.
+          </p>
+
+          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FOLDER_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <Link
+                  key={card.title}
+                  href={card.href}
+                  className="edu-folder-card group flex flex-col"
+                >
+                  {/* Folder top-left tab */}
+                  <span
+                    aria-hidden="true"
+                    className={`h-3 w-20 rounded-t-lg ${card.tab}`}
+                  />
+                  {/* Folder body */}
+                  <div
+                    className={`flex flex-1 flex-col justify-between rounded-b-2xl rounded-tr-2xl border p-6 shadow-sm ${card.surface}`}
+                  >
+                    <div>
+                      <Icon
+                        aria-hidden="true"
+                        className={`h-6 w-6 ${card.iconBox}`}
+                      />
+                      <h3 className="mt-5 text-lg font-bold tracking-tight">
+                        {card.title}
+                      </h3>
+                      <p
+                        className={`mt-2 text-xs leading-relaxed ${card.descText}`}
+                      >
+                        {card.description}
+                      </p>
+                    </div>
+
+                    <div
+                      className={`mt-8 flex items-center justify-between border-t pt-3.5 text-xs font-bold ${card.divider} ${card.ctaText}`}
+                    >
+                      <span>{card.cta}</span>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                      />
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 4. Recently Added Studies + Submit a Study Card */}
+        <section>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
+                Newly added
+              </p>
+              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+                Recently added studies
+              </h2>
+              <p className="mt-1 text-sm text-[#5E7478]">
+                Newest studies added from the College of Education.
+              </p>
+            </div>
+
+            <Link
+              href="/browse?sort=newest"
+              className="group inline-flex items-center gap-1.5 rounded-full bg-edu-teal px-4 py-2 text-xs font-semibold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark"
+            >
+              <span>View all studies</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            {/* Left: 5 study rows */}
+            <div className="space-y-3 lg:col-span-2">
+              {recentList.length === 0 ? (
+                <div className="rounded-2xl border border-[#E6E1D6] bg-white px-6 py-14 text-center shadow-sm">
+                  <FileText
+                    aria-hidden="true"
+                    className="mx-auto h-9 w-9 text-[#B8C7C8]"
+                  />
+                  <p className="mt-3 text-sm font-semibold text-edu-teal">
+                    No published studies yet
+                  </p>
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B8083]">
+                    Once a study is approved, it will show up here and at the
+                    top of the page.
+                  </p>
+                </div>
+              ) : (
+                recentList.map((study, index) => {
+                  const isPeach = index % 2 === 1;
+                  const authors =
+                    Array.isArray(study.authors) && study.authors.length > 0
+                      ? study.authors.join(", ")
+                      : "Unknown author";
+
+                  return (
+                    <Link
+                      key={study.id}
+                      href={`/studies/${study.id}`}
+                      className="group flex items-center justify-between gap-4 rounded-xl border border-[#E6E1D6] bg-white px-4 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:shadow-md"
+                    >
+                      <div className="flex min-w-0 items-center gap-4">
+                        <span
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
+                            isPeach
+                              ? "bg-edu-peach text-edu-coral"
+                              : "bg-edu-mint text-edu-teal"
+                          }`}
+                        >
+                          <FileText aria-hidden="true" className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0">
+                          <p
+                            className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
+                              isPeach ? "text-edu-coral" : "text-[#2D6E75]"
+                            }`}
+                          >
+                            Research
+                          </p>
+                          <p className="mt-0.5 truncate text-sm font-bold text-edu-teal group-hover:underline">
+                            {study.title}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-[#6B8083]">
+                            {authors} · {getProgramCode(study.programs)} ·{" "}
+                            {study.year}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="h-4 w-4 shrink-0 text-[#6B8083] transition-colors group-hover:text-edu-coral"
+                      />
+                    </Link>
+                  );
+                })
+              )}
+            </div>
+
+            {/* Right: Submit a study card */}
+            <div className="space-y-4">
+              <div className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl bg-edu-teal p-7 text-edu-cream shadow-md">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-gold">
+                    For students &amp; advisers
+                  </p>
+                  <h3 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-tight text-edu-cream">
+                    Have a finished study?
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#C8D8D8]">
+                    Upload your PDF and study details so your adviser or admin
+                    can review and publish it.
+                  </p>
+                </div>
+
+                <div className="mt-8 flex items-end justify-between gap-4 border-t border-white/15 pt-5">
+                  <div>
+                    <p className="text-sm font-bold text-edu-cream">
+                      PDF format
+                    </p>
+                    <p className="text-xs text-[#A9C0C2]">
+                      Reviewed before publishing
+                    </p>
+                  </div>
+                  <Link
+                    href="/upload"
+                    className="group inline-flex shrink-0 items-center gap-1.5 rounded-full bg-edu-gold px-4 py-2 text-xs font-bold text-edu-teal transition-colors hover:bg-[#F3CB72]"
+                  >
+                    <span>Submit a study</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </div>
               </div>
             </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
           </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
 
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
+          {/* Optional live announcements strip (shown only when announcements exist) */}
+          {announcementList.length > 0 && (
+            <div className="mt-6 rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-sm">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
+                Announcements
+              </p>
+              <ul className="mt-3 grid gap-4 md:grid-cols-3">
+                {announcementList.map((item) => (
+                  <li
+                    key={item.id}
+                    className="rounded-xl border border-[#EFEAE0] bg-[#FAF8F3] p-4"
+                  >
+                    <p className="text-sm font-bold text-edu-teal">
+                      {item.title}
+                    </p>
+                    <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-[#5E7478]">
+                      {item.body}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        {/* 5. Explore the Research Areas (01–10 animated dark-teal flip) */}
+        <section>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
+            Research areas
           </p>
-          <ThemeSwitcher />
-        </footer>
+          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+            Explore the research areas
+          </h2>
+          <p className="mt-1.5 text-sm text-[#5E7478]">
+            Ten topics that organize studies across all programs.
+          </p>
+
+          {/* grid-flow-col + grid-rows-5 places 01–05 on left, 06–10 on right */}
+          <div className="mt-6 grid gap-3 md:grid-flow-col md:grid-rows-5 md:gap-x-5 md:gap-y-3">
+            {areaList.map((area) => {
+              const numLabel = String(area.sort_order).padStart(2, "0");
+              return (
+                <Link
+                  key={area.id}
+                  href={`/areas/${area.slug}`}
+                  className="edu-area-row group flex items-center justify-between gap-4 rounded-xl border border-[#E6E1D6] bg-[#FBF9F4] px-5 py-4 hover:border-edu-teal hover:bg-edu-teal"
+                >
+                  <div className="flex min-w-0 items-center gap-4">
+                    <span className="w-7 shrink-0 text-base font-extrabold tabular-nums text-edu-coral transition-colors group-hover:text-edu-gold">
+                      {numLabel}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-edu-teal transition-colors group-hover:text-edu-cream">
+                        {area.name}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A8F92] transition-colors group-hover:text-[#B5CCCE]">
+                        {getAreaShortLabel(area.slug, area.sort_order)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-edu-mint text-edu-teal transition-colors group-hover:bg-edu-gold group-hover:text-edu-teal">
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       </div>
-    </main>
+    </>
+  );
+}
+
+function HomepageSkeleton() {
+  return (
+    <div className="space-y-8">
+      <div className="h-[460px] animate-pulse bg-edu-teal" />
+      <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+        <div className="h-24 animate-pulse rounded-xl bg-white" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="h-52 animate-pulse rounded-2xl bg-edu-mint" />
+          <div className="h-52 animate-pulse rounded-2xl bg-edu-mint" />
+          <div className="h-52 animate-pulse rounded-2xl bg-edu-gold" />
+          <div className="h-52 animate-pulse rounded-2xl bg-edu-peach" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main className="flex-1">
+        <Suspense fallback={<HomepageSkeleton />}>
+          <HomepageData />
+        </Suspense>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

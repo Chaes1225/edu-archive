@@ -66,3 +66,129 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+/* =========================================================
+   EDU Archive — V4 Editorial & Motion Tokens & Animations
+   (Appended safely below starter rules so auth UI stays intact)
+   ========================================================= */
+
+:root {
+  /* Close visual matches to V4 Figma — swap exact hex codes here anytime */
+  --edu-teal: #073b42;
+  --edu-teal-dark: #062b30;
+  --edu-cream: #faf8f3;
+  --edu-cream-soft: #f3efe6;
+  --edu-coral: #d15334;
+  --edu-gold: #efc05a;
+  --edu-mint: #dcebe8;
+  --edu-peach: #fbe1d4;
+}
+
+/* Keyframes */
+@keyframes eduFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes eduDeckCardIn {
+  from {
+    opacity: 0.4;
+    transform: translateY(16px) rotate(2deg) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes eduBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes eduModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Motion helper classes */
+.edu-fade-up {
+  animation: eduFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-deck-enter {
+  animation: eduDeckCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.edu-backdrop-in {
+  animation: eduBackdropIn 0.2s ease-out both;
+}
+
+.edu-modal-in {
+  animation: eduModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 4 Folder-tab cards hover lift */
+.edu-folder-card {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
+  will-change: transform;
+}
+
+.edu-folder-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 34px -14px rgba(7, 59, 66, 0.24);
+}
+
+/* Research area rows (01–10) smooth cream -> dark teal flip */
+.edu-area-row {
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.edu-area-row:hover {
+  transform: translateY(-2px);
+}
+
+/* Accessibility: respect OS "Reduce motion" settings */
+@media (prefers-reduced-motion: reduce) {
+  .edu-fade-up,
+  .edu-deck-enter,
+  .edu-backdrop-in,
+  .edu-modal-in {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .edu-folder-card,
+  .edu-area-row {
+    transition: none;
+  }
+
+  .edu-folder-card:hover,
+  .edu-area-row:hover {
+    transform: none;
+  }
+}

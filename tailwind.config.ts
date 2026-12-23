@@ -10,7 +10,21 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        editorial: ["var(--font-instrument-serif)", "Georgia", "serif"],
+      },
       colors: {
+        edu: {
+          teal: "var(--edu-teal)",
+          "teal-dark": "var(--edu-teal-dark)",
+          cream: "var(--edu-cream)",
+          "cream-soft": "var(--edu-cream-soft)",
+          coral: "var(--edu-coral)",
+          gold: "var(--edu-gold)",
+          mint: "var(--edu-mint)",
+          peach: "var(--edu-peach)",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
