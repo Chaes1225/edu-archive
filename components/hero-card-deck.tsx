@@ -189,7 +189,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
             <div className={`my-4 border-t ${activeTheme.divider}`} />
 
             {/* Study title & authors */}
-            <h2 className="line-clamp-2 text-xl font-bold leading-snug tracking-tight text-edu-teal">
+            <h2 className="line-clamp-3 text-xl font-bold leading-snug tracking-tight text-edu-teal">
               {activeCard.title}
             </h2>
             <p className={`mt-1.5 line-clamp-1 text-xs font-medium ${activeTheme.muted}`}>
@@ -222,7 +222,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
               <span>
                 {activeCard.isPlaceholder
                   ? `Explore ${activeCard.programCode}`
-                  : "Open record"}
+                  : "Read study"}
               </span>
 
             </span>

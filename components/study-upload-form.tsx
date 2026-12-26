@@ -267,7 +267,7 @@ export function StudyUploadForm({
         </h2>
         <p className="mt-1 text-xs text-[#5E7478] sm:text-sm">
           Fields marked with <span className="font-bold text-edu-coral">*</span>{" "}
-          are required. Studies stay private until approved.
+          are required.
         </p>
       </div>
 
@@ -424,16 +424,22 @@ export function StudyUploadForm({
                   htmlFor="study-school-year"
                   className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-edu-teal"
                 >
-                  School year
+                  School year{" "}
+                  <span className="font-medium normal-case text-[#6B8083]">
+                    (optional)
+                  </span>
                 </label>
                 <input
                   id="study-school-year"
                   type="text"
                   value={schoolYear}
                   onChange={(e) => setSchoolYear(e.target.value)}
-                  placeholder="2025-2026"
+                  placeholder="e.g., 2025–2026"
                   className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
                 />
+                <p className="mt-1 text-[11px] text-[#6B8083]">
+                  The school year your study was finished.
+                </p>
               </div>
 
               <div>
@@ -441,7 +447,7 @@ export function StudyUploadForm({
                   htmlFor="study-year"
                   className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-edu-teal"
                 >
-                  Year <span className="text-edu-coral">*</span>
+                  Year finished <span className="text-edu-coral">*</span>
                 </label>
                 <input
                   id="study-year"
@@ -454,6 +460,9 @@ export function StudyUploadForm({
                   className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
                   required
                 />
+                <p className="mt-1 text-[11px] text-[#6B8083]">
+                  One 4-digit year, e.g., 2026.
+                </p>
               </div>
             </div>
           </div>
@@ -567,7 +576,7 @@ export function StudyUploadForm({
           >
             {submitting ? (
               <>
-                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />   
                 <span>{statusLabel || "Submitting..."}</span>
               </>
             ) : (

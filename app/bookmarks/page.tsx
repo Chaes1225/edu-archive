@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -66,6 +67,9 @@ function formatSavedDate(iso: string | null): string | null {
 }
 
 async function BookmarksContent() {
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

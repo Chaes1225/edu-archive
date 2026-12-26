@@ -9,7 +9,7 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "EDU Archive — BISCAST College of Education Research Repository",
+  title: "EDU Archive — BISCAST College of Education",
   description:
     "Explore completed undergraduate research from the College of Education."
 };

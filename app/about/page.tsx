@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -64,6 +65,9 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 async function AboutDynamicOverview() {
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
 
   const [

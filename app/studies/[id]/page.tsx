@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -95,6 +96,11 @@ function formatFileSize(bytes: number | null): string | null {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+// Show "name.docx.pdf" as "name.pdf". Display only; the stored path is not changed.
+function cleanFileName(name: string): string {
+  return name.replace(/\.docx\.pdf$/i, ".pdf");
+}
+
 function formatPublishedDate(iso: string | null): string | null {
   if (!iso) return null;
   const date = new Date(iso);
@@ -109,6 +115,9 @@ function formatPublishedDate(iso: string | null): string | null {
 async function StudyDetailContent({ params }: { params: StudyPageParams }) {
   const { id } = await params;
   const studyId = id.trim();
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
 
   // Fetch study record and current auth user in parallel
@@ -502,9 +511,15 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                   />
                   <div className="min-w-0">
                     <dt className="font-semibold text-[#6B8083]">Document</dt>
-                    <dd className="mt-0.5 break-all font-bold text-edu-teal">
-                      {study.file_name}
-                      {formattedSize ? ` (${formattedSize})` : ""}
+                    <dd className="mt-0.5 font-bold text-edu-teal">
+                      <span className="block break-words [overflow-wrap:anywhere]">
+                        {cleanFileName(study.file_name)}
+                      </span>
+                      {formattedSize && (
+                        <span className="mt-0.5 block whitespace-nowrap text-[11px] font-semibold text-[#6B8083]">
+                          {formattedSize}
+                        </span>
+                      )}
                     </dd>
                   </div>
                 </div>

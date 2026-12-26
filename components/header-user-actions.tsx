@@ -107,11 +107,12 @@ export function HeaderUserActions({
 
   const displayName =
     user.fullName?.trim() || user.email.split("@")[0] || "Account";
+  const initial = displayName.charAt(0).toUpperCase() || "A";
   const normalizedRole = (user.role ?? "student").toLowerCase();
   const isStaff = normalizedRole === "admin" || normalizedRole === "faculty";
 
   return (
-    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+    <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
       {/* Facebook-style Bell dropdown */}
       <NotificationsDropdown
         initialUnreadCount={unreadCount}
@@ -126,31 +127,35 @@ export function HeaderUserActions({
         }
       />
 
-      {/* Saved studies button */}
+      {/* Saved studies button (desktop/tablet; inside account menu on phones) */}
       <Link
         href="/bookmarks"
         aria-label="Saved studies"
         title="Saved studies"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
+        className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#CBE0DC] bg-edu-mint text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream sm:flex"
       >
         <Bookmark aria-hidden="true" className="h-4 w-4" />
       </Link>
 
-      {/* Account dropdown */}
+      {/* Account dropdown: compact initial circle on phones, full name on sm+ */}
       <div ref={accountMenuRef} className="relative shrink-0">
         <button
           type="button"
           onClick={() =>
             setOpenMenu((prev) => (prev === "account" ? null : "account"))
           }
+          aria-label={`Account menu for ${displayName}`}
           aria-expanded={openMenu === "account"}
           aria-haspopup="menu"
-          className="inline-flex h-9 max-w-[112px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-edu-teal px-2.5 text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark sm:max-w-[160px] sm:gap-1.5 sm:px-3.5"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-edu-teal text-xs font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark sm:w-auto sm:max-w-[160px] sm:gap-1.5 sm:px-3.5"
         >
-          <span className="truncate">{displayName}</span>
+          <span className="sm:hidden" aria-hidden="true">
+            {initial}
+          </span>
+          <span className="hidden truncate sm:inline">{displayName}</span>
           <ChevronDown
             aria-hidden="true"
-            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+            className={`hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 sm:block ${
               openMenu === "account" ? "rotate-180" : ""
             }`}
           />

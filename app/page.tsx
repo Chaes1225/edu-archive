@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -35,25 +36,45 @@ function getProgramCode(program: ProgramRelation): string {
   return Array.isArray(program) ? (program[0]?.code ?? "COED") : program.code;
 }
 
-// Short uppercase labels for the 01–10 research area rows
+// Short uppercase labels for the 01–10 research area rows (slug + order fallback)
 const AREA_SHORT_LABELS: Record<string, string> = {
   vmgo: "VMGO",
   faculty: "FACULTY",
   curriculum: "CURRICULUM",
+  "curriculum-and-instruction": "CURRICULUM",
   "student-support": "STUDENT SUPPORT",
+  "support-to-students": "STUDENT SUPPORT",
   support: "STUDENT SUPPORT",
   research: "RESEARCH",
   extension: "EXTENSION",
+  "extension-and-community-involvement": "EXTENSION",
   library: "LIBRARY",
   facilities: "FACILITIES",
   "physical-plant": "FACILITIES",
+  "physical-plant-and-facilities": "FACILITIES",
   laboratories: "LABORATORIES",
   administration: "ADMINISTRATION",
 };
 
+const AREA_SHORT_LABELS_BY_ORDER: Record<number, string> = {
+  1: "VMGO",
+  2: "FACULTY",
+  3: "CURRICULUM",
+  4: "STUDENT SUPPORT",
+  5: "RESEARCH",
+  6: "EXTENSION",
+  7: "LIBRARY",
+  8: "FACILITIES",
+  9: "LABORATORIES",
+  10: "ADMINISTRATION",
+};
+
 function getAreaShortLabel(slug: string, sortOrder: number): string {
-  const key = slug.toLowerCase();
+  const key = slug.toLowerCase().trim();
   if (AREA_SHORT_LABELS[key]) return AREA_SHORT_LABELS[key];
+  if (AREA_SHORT_LABELS_BY_ORDER[sortOrder]) {
+    return AREA_SHORT_LABELS_BY_ORDER[sortOrder];
+  }
   return `AREA ${String(sortOrder).padStart(2, "0")}`;
 }
 
@@ -114,6 +135,9 @@ const FOLDER_CARDS = [
 ] as const;
 
 async function HomepageData() {
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
 
   // Fetch all homepage datasets in parallel
@@ -191,10 +215,12 @@ async function HomepageData() {
   const years = (publishedMeta ?? [])
     .map((item) => item.year)
     .filter((y): y is number => typeof y === "number");
+  const isSingleYear =
+    years.length > 0 && Math.min(...years) === Math.max(...years);
   const yearsCovered =
     years.length === 0
       ? "—"
-      : Math.min(...years) === Math.max(...years)
+      : isSingleYear
         ? String(Math.min(...years))
         : `${Math.min(...years)}–${Math.max(...years)}`;
 
@@ -261,8 +287,8 @@ async function HomepageData() {
               <input
                 type="text"
                 name="q"
-                placeholder="Search title, author, or topic..."
-                className="w-full min-w-0 bg-transparent px-2.5 py-2 text-sm text-edu-teal placeholder:text-[#7D9194] focus:outline-none sm:px-3"
+                placeholder="Search studies or authors..."
+                className="w-full min-w-0 bg-transparent px-2.5 py-2 text-base text-edu-teal placeholder:text-[#7D9194] focus:outline-none sm:px-3 sm:text-sm"
               />
               <button
                 type="submit"
@@ -314,28 +340,40 @@ async function HomepageData() {
       <section className="w-full border-b border-[#E6E1D6] bg-white">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-5 gap-y-6 px-4 py-7 sm:gap-x-6 sm:px-6 sm:py-8 md:grid-cols-4">
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {totalStudies}
             </p>
-            <p className="mt-1 text-xs text-[#5E7478]">Published studies</p>
-          </div>
-          <div className="min-w-0">
-            <p className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
-              {String(programList.length).padStart(2, "0")}
+            <p className="mt-1 text-xs text-[#5E7478]">
+              {totalStudies === 1 ? "Published study" : "Published studies"}
             </p>
-            <p className="mt-1 text-xs text-[#5E7478]">Education programs</p>
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
+              {programList.length}
+            </p>
+            <p className="mt-1 text-xs text-[#5E7478]">
+              {programList.length === 1
+                ? "Education program"
+                : "Education programs"}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {yearsCovered}
             </p>
-            <p className="mt-1 text-xs text-[#5E7478]">Years covered</p>
+            <p className="mt-1 text-xs text-[#5E7478]">
+              {isSingleYear ? "Year covered" : "Years covered"}
+            </p>
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {uniqueAuthors.size}
             </p>
-            <p className="mt-1 text-xs text-[#5E7478]">Student researchers</p>
+            <p className="mt-1 text-xs text-[#5E7478]">
+              {uniqueAuthors.size === 1
+                ? "Student researcher"
+                : "Student researchers"}
+            </p>
           </div>
         </div>
       </section>

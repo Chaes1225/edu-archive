@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -160,6 +161,9 @@ async function AdminContent({
   const params = await searchParams;
   const activeTab = parseTab(params.status);
 
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },

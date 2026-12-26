@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowRight, Layers } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -9,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const metadata: Metadata = {
   title: "Research Areas — EDU Archive",
   description:
-    "Browse all 10 College of Education research areas and filter study counts by teacher-education program.",
+    "Browse all 10 College of Education research areas and see how many studies each one has.",
 };
 
 type ResearchAreasSearchParams = Promise<{
@@ -27,6 +28,9 @@ async function ResearchAreasHub({
     : resolvedParams.program;
   const requestedCode = (rawProgram ?? "").trim().toUpperCase();
 
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
 
   // Fetch programs, areas, and published study links in parallel
@@ -108,7 +112,7 @@ async function ResearchAreasHub({
                 isFiltered ? "text-edu-gold" : "text-edu-coral"
               }`}
             >
-              {isFiltered ? "Program research collection" : "Research repository"}
+              {isFiltered ? "Program research areas" : "Research areas"}
             </p>
             {activeProgram && (
               <span className="inline-flex items-center rounded-full bg-edu-gold px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-edu-teal">
@@ -129,8 +133,8 @@ async function ResearchAreasHub({
             }`}
           >
             {activeProgram
-              ? `Viewing live study counts from ${activeProgram.name || `the ${activeProgram.code} program`} across all ${areaList.length} research clusters.`
-              : "Browse all 10 College of Education research clusters in one place, or filter by program to inspect study counts and gaps."}
+              ? `Showing study counts from ${activeProgram.name || `the ${activeProgram.code} program`} in all ${areaList.length} research areas.`
+              : "Browse all 10 College of Education research areas in one place. Pick a program to see how many studies each area has."}
           </p>
 
           {/* Program filter switcher with live totals */}
@@ -216,8 +220,8 @@ async function ResearchAreasHub({
 
         {hasLoadError && (
           <div className="mt-5 rounded-xl border border-[#EBC6B5] bg-edu-peach px-4 py-3 text-xs font-medium text-edu-teal">
-            Some repository data could not be loaded right now. Try refreshing
-            the page.
+            Some page data could not be loaded right now. Try refreshing the
+            page.
           </div>
         )}
 
@@ -231,8 +235,8 @@ async function ResearchAreasHub({
               No research areas found yet
             </p>
             <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B8083]">
-              Once the 10 research areas exist in Supabase, they will appear
-              here automatically.
+              The list of research areas is not ready yet. Please check again
+              later.
             </p>
           </div>
         ) : (
@@ -246,20 +250,27 @@ async function ResearchAreasHub({
               const areaHref = activeProgram
                 ? `/areas/${encodeURIComponent(area.slug)}?program=${encodeURIComponent(activeProgram.code)}`
                 : `/areas/${encodeURIComponent(area.slug)}`;
+              const isEmpty = areaCount === 0;
 
-              return (
-                <Link
-                  key={area.id}
-                  href={areaHref}
-                  className="group flex items-start gap-4 rounded-2xl border border-[#E6E1D6] bg-[#FBF9F4] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:bg-white hover:shadow-md sm:p-6"
-                >
-                  <span className="w-7 shrink-0 pt-0.5 text-sm font-extrabold tabular-nums text-edu-coral transition-colors group-hover:text-edu-teal">
+              const cardBody = (
+                <>
+                  <span
+                    className={`w-7 shrink-0 pt-0.5 text-sm font-extrabold tabular-nums ${
+                      isEmpty
+                        ? "text-[#B8C7C8]"
+                        : "text-edu-coral transition-colors group-hover:text-edu-teal"
+                    }`}
+                  >
                     {numLabel}
                   </span>
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-base font-bold leading-snug text-edu-teal">
+                      <h2
+                        className={`text-base font-bold leading-snug ${
+                          isEmpty ? "text-[#6B8083]" : "text-edu-teal"
+                        }`}
+                      >
                         {area.name}
                       </h2>
                       <span
@@ -273,23 +284,56 @@ async function ResearchAreasHub({
                       </span>
                     </div>
 
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#2D6E75] transition-colors group-hover:text-edu-coral">
+                    <span
+                      className={`mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] ${
+                        isEmpty
+                          ? "text-[#8A9A9C]"
+                          : "text-[#2D6E75] transition-colors group-hover:text-edu-coral"
+                      }`}
+                    >
                       <span>
-                        {activeProgram
-                          ? `View ${activeProgram.code} studies`
-                          : "View studies"}
+                        {isEmpty
+                          ? "No studies yet"
+                          : activeProgram
+                            ? `View ${activeProgram.code} studies`
+                            : "View studies"}
                       </span>
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                      />
+                      {!isEmpty && (
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                        />
+                      )}
                     </span>
 
                     <span
                       aria-hidden="true"
-                      className="mt-3 block h-px w-full bg-[#E6E1D6] transition-colors group-hover:bg-edu-coral"
+                      className={`mt-3 block h-px w-full bg-[#E6E1D6] ${
+                        isEmpty ? "" : "transition-colors group-hover:bg-edu-coral"
+                      }`}
                     />
                   </div>
+                </>
+              );
+
+              if (isEmpty) {
+                return (
+                  <div
+                    key={area.id}
+                    className="flex items-start gap-4 rounded-2xl border border-[#E6E1D6] bg-[#FBF9F4] p-5 sm:p-6"
+                  >
+                    {cardBody}
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={area.id}
+                  href={areaHref}
+                  className="group flex items-start gap-4 rounded-2xl border border-[#E6E1D6] bg-[#FBF9F4] p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:bg-white hover:shadow-md sm:p-6"
+                >
+                  {cardBody}
                 </Link>
               );
             })}

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   FileText,
   LayoutGrid,
   Search,
-  SlidersHorizontal,
   User,
   X,
 } from "lucide-react";
@@ -206,6 +206,9 @@ async function BrowseContent({
 
   const yearNum = /^\d{4}$/.test(yearParam) ? Number(yearParam) : null;
 
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
 
   // Preserve live recent searches recording on Supabase
@@ -576,40 +579,27 @@ async function BrowseContent({
             <input type="hidden" name="view" value={viewParam} />
           )}
 
-          {/* Row 1: Keyword search + Submit button */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E7478]"
-              />
-              <input
-                type="text"
-                name="q"
-                defaultValue={q}
-                placeholder="Search title, abstract, author, or keyword..."
-                className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] py-2.5 pl-10 pr-4 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-edu-coral px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#BE4528]"
-            >
-              <span>Apply filters</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-              />
-            </button>
+          {/* Keyword search */}
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5E7478]"
+            />
+            <input
+              type="text"
+              name="q"
+              defaultValue={q}
+              placeholder="Search title, abstract, author, or keyword..."
+              className="h-12 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] pl-10 pr-4 text-base text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold sm:text-sm"
+            />
           </div>
 
-          {/* Row 2: Facet filters (5 balanced columns) */}
-          <div className="mt-4 grid gap-3 border-t border-[#EFEAE0] pt-4 sm:grid-cols-2 lg:grid-cols-5">
-            <div>
+          {/* Filter fields: all in one row on wide screens */}
+          <div className="mt-4 grid gap-3 border-t border-[#EFEAE0] pt-4 sm:grid-cols-2 lg:grid-cols-6">
+            <div className="min-w-0">
               <label
                 htmlFor="browse-program"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
+                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
               >
                 Program
               </label>
@@ -617,7 +607,7 @@ async function BrowseContent({
                 id="browse-program"
                 name="program"
                 defaultValue={selectedProgram?.code ?? programParam}
-                className="w-full rounded-lg border border-[#E0DBD0] bg-white px-2.5 py-2 text-xs font-medium text-edu-teal focus:border-edu-teal focus:outline-none focus:ring-2 focus:ring-edu-gold"
+                className="h-11 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3 text-sm font-medium text-edu-teal focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
               >
                 <option value="">All programs</option>
                 {programList.map((program) => (
@@ -628,10 +618,10 @@ async function BrowseContent({
               </select>
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="min-w-0 sm:col-span-2 lg:col-span-2">
               <label
                 htmlFor="browse-area"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
+                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
               >
                 Research area
               </label>
@@ -639,7 +629,7 @@ async function BrowseContent({
                 id="browse-area"
                 name="area"
                 defaultValue={selectedArea?.slug ?? areaParam}
-                className="w-full rounded-lg border border-[#E0DBD0] bg-white px-2.5 py-2 text-xs font-medium text-edu-teal focus:border-edu-teal focus:outline-none focus:ring-2 focus:ring-edu-gold"
+                className="h-11 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3 text-sm font-medium text-edu-teal focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
               >
                 <option value="">All 10 areas</option>
                 {areaList.map((area) => (
@@ -650,10 +640,10 @@ async function BrowseContent({
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="browse-year"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
+                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
               >
                 Year
               </label>
@@ -661,7 +651,7 @@ async function BrowseContent({
                 id="browse-year"
                 name="year"
                 defaultValue={yearParam}
-                className="w-full rounded-lg border border-[#E0DBD0] bg-white px-2.5 py-2 text-xs font-medium text-edu-teal focus:border-edu-teal focus:outline-none focus:ring-2 focus:ring-edu-gold"
+                className="h-11 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3 text-sm font-medium text-edu-teal focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
               >
                 <option value="">All years</option>
                 {availableYears.map((yr) => (
@@ -672,10 +662,10 @@ async function BrowseContent({
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="browse-sort"
-                className="mb-1 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
+                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
               >
                 Sort
               </label>
@@ -683,48 +673,57 @@ async function BrowseContent({
                 id="browse-sort"
                 name="sort"
                 defaultValue={sortParam}
-                className="w-full rounded-lg border border-[#E0DBD0] bg-white px-2.5 py-2 text-xs font-medium text-edu-teal focus:border-edu-teal focus:outline-none focus:ring-2 focus:ring-edu-gold"
+                className="h-11 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3 text-sm font-medium text-edu-teal focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
               >
                 <option value="newest">Newest added</option>
                 <option value="oldest">Oldest year</option>
                 <option value="title">Title (A–Z)</option>
               </select>
             </div>
-          </div>
 
-          {/* Row 3: Author filter + Reset */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <SlidersHorizontal
-                aria-hidden="true"
-                className="h-3.5 w-3.5 text-[#5E7478]"
-              />
+            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
               <label
                 htmlFor="browse-author"
-                className="text-xs font-semibold text-[#5E7478]"
+                className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.08em] text-[#5E7478]"
               >
-                Author:
+                Author
               </label>
               <input
                 id="browse-author"
                 type="text"
                 name="author"
                 defaultValue={authorParam}
-                placeholder="Filter by author name"
-                className="w-48 rounded-lg border border-[#E0DBD0] bg-[#FBF9F4] px-2.5 py-1.5 text-xs text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+                placeholder="Name of author"
+                className="h-11 w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3 text-base font-medium text-edu-teal placeholder:font-normal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold sm:text-sm"
               />
             </div>
+          </div>
 
-            {hasActiveFilters && (
+          {/* Actions: Clear on the left, Apply on the right */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFEAE0] pt-4">
+            {hasActiveFilters ? (
               <Link
                 href={
                   viewParam === "all" ? "/browse" : `/browse?view=${viewParam}`
                 }
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-edu-coral transition-colors hover:bg-edu-peach"
+                className="rounded-lg px-2 py-1.5 text-xs font-semibold text-edu-coral transition-colors hover:bg-edu-peach"
               >
                 Clear all filters
               </Link>
+            ) : (
+              <span aria-hidden="true" className="hidden sm:block" />
             )}
+
+            <button
+              type="submit"
+              className="group inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-edu-coral px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#BE4528] sm:ml-auto sm:w-auto"
+            >
+              <span>Apply filters</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </button>
           </div>
         </form>
 

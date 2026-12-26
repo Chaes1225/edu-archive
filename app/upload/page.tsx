@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -92,6 +93,9 @@ function StatusBadge({ status }: { status: string | null }) {
 }
 
 async function UploadContent() {
+  // Run on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
@@ -217,94 +221,106 @@ async function UploadContent() {
         </div>
       </section>
 
-      {/* Main Warm Cream Grid: Upload form + Your submitted studies */}
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.35fr_0.65fr] lg:py-12">
-        <div className="space-y-4">
-          {hasLoadError && (
-            <div className="rounded-xl border border-[#EBC6B5] bg-edu-peach px-4 py-3 text-xs font-medium text-edu-teal">
-              Some page data could not load right now. Please refresh the page.
+      {/* Main Warm Cream Canvas: Upload form, then your submitted studies */}
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 sm:py-12">
+        {hasLoadError && (
+          <div className="rounded-xl border border-[#EBC6B5] bg-edu-peach px-4 py-3 text-xs font-medium text-edu-teal">
+            Some page data could not load right now. Please refresh the page.
+          </div>
+        )}
+
+        <StudyUploadForm
+          userId={user.id}
+          programs={programList}
+          areas={areaList}
+        />
+
+        {/* User's own submissions */}
+        <section
+          aria-labelledby="submitted-heading"
+          className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#EFEAE0] pb-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
+                Track status
+              </p>
+              <h2
+                id="submitted-heading"
+                className="mt-1 text-xl font-extrabold tracking-tight text-edu-teal"
+              >
+                Your submitted studies
+              </h2>
             </div>
-          )}
-
-          <StudyUploadForm
-            userId={user.id}
-            programs={programList}
-            areas={areaList}
-          />
-        </div>
-
-        {/* Right sidebar: User's own submissions */}
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-              Track status
-            </p>
-            <h2 className="mt-1 text-lg font-extrabold tracking-tight text-edu-teal">
-              Your submitted studies
-            </h2>
-
-            {submittedList.length === 0 ? (
-              <div className="mt-5 rounded-xl border border-[#EFEAE0] bg-[#FBF9F4] px-4 py-8 text-center">
-                <FileText
-                  aria-hidden="true"
-                  className="mx-auto h-7 w-7 text-[#B8C7C8]"
-                />
-                <p className="mt-2 text-xs font-bold text-edu-teal">
-                  Nothing submitted yet
-                </p>
-                <p className="mt-1 text-[11px] text-[#6B8083]">
-                  Studies you upload will show up here with their review status.
-                </p>
-              </div>
-            ) : (
-              <ul className="mt-4 space-y-3">
-                {submittedList.map((study) => {
-                  const isPublished =
-                    (study.status ?? "").toLowerCase() === "published";
-                  const areaLabel = getAreaLabel(study.areas);
-                  const submittedDate = formatDate(study.created_at);
-
-                  return (
-                    <li
-                      key={study.id}
-                      className="rounded-xl border border-[#EFEAE0] bg-[#FBF9F4] p-4"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <StatusBadge status={study.status} />
-                        <span className="text-[11px] font-bold text-[#5E7478]">
-                          {getProgramCode(study.programs)}
-                        </span>
-                      </div>
-
-                      <p className="mt-2.5 text-sm font-bold leading-snug text-edu-teal">
-                        {study.title || "Untitled study"}
-                      </p>
-
-                      <p className="mt-1 text-[11px] text-[#6B8083]">
-                        {areaLabel ? `${areaLabel} · ` : ""}
-                        {study.school_year || study.year}
-                        {submittedDate ? ` · Sent ${submittedDate}` : ""}
-                      </p>
-
-                      {isPublished && (
-                        <Link
-                          href={`/studies/${study.id}`}
-                          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-edu-coral transition-colors hover:text-edu-teal hover:underline"
-                        >
-                          <span>View live study</span>
-                          <ArrowUpRight
-                            aria-hidden="true"
-                            className="h-3.5 w-3.5"
-                          />
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+            {submittedList.length > 0 && (
+              <span className="rounded-full bg-edu-cream-soft px-2.5 py-0.5 text-xs font-bold tabular-nums text-[#4D6468]">
+                {submittedList.length}{" "}
+                {submittedList.length === 1 ? "study" : "studies"}
+              </span>
             )}
           </div>
-        </aside>
+
+          {submittedList.length === 0 ? (
+            <div className="mt-5 rounded-xl border border-dashed border-[#DAD3C6] bg-[#FBF9F4] px-4 py-10 text-center">
+              <FileText
+                aria-hidden="true"
+                className="mx-auto h-7 w-7 text-[#B8C7C8]"
+              />
+              <p className="mt-2 text-xs font-bold text-edu-teal">
+                Nothing submitted yet
+              </p>
+              <p className="mt-1 text-[11px] text-[#6B8083]">
+                When you submit a study, you can follow its status here.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              {submittedList.map((study) => {
+                const isPublished =
+                  (study.status ?? "").toLowerCase() === "published";
+                const areaLabel = getAreaLabel(study.areas);
+                const submittedDate = formatDate(study.created_at);
+
+                return (
+                  <li
+                    key={study.id}
+                    className="flex flex-col rounded-xl border border-[#EFEAE0] bg-[#FBF9F4] p-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <StatusBadge status={study.status} />
+                      <span className="text-[11px] font-bold text-[#5E7478]">
+                        {getProgramCode(study.programs)}
+                      </span>
+                    </div>
+
+                    <p className="mt-2.5 text-sm font-bold leading-snug text-edu-teal">
+                      {study.title || "Untitled study"}
+                    </p>
+
+                    <p className="mt-1 text-[11px] text-[#6B8083]">
+                      {areaLabel ? `${areaLabel} · ` : ""}
+                      {study.school_year || study.year}
+                      {submittedDate ? ` · Sent ${submittedDate}` : ""}
+                    </p>
+
+                    {isPublished && (
+                      <Link
+                        href={`/studies/${study.id}`}
+                        className="mt-auto inline-flex items-center gap-1 self-start pt-3 text-xs font-bold text-edu-coral transition-colors hover:text-edu-teal hover:underline"
+                      >
+                        <span>View live study</span>
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5"
+                        />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </>
   );
@@ -314,9 +330,9 @@ function UploadSkeleton() {
   return (
     <div>
       <div className="h-52 animate-pulse bg-edu-mint" />
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.35fr_0.65fr]">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6">
         <div className="h-[560px] animate-pulse rounded-2xl border border-[#E6E1D6] bg-white" />
-        <div className="h-64 animate-pulse rounded-2xl border border-[#E6E1D6] bg-white" />
+        <div className="h-56 animate-pulse rounded-2xl border border-[#E6E1D6] bg-white" />
       </div>
     </div>
   );

@@ -1,11 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Archive } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNavLinks } from "@/components/site-nav-links";
 import { HeaderUserActions } from "@/components/header-user-actions";
 
 async function HeaderAuthSection() {
+  // Run this on every request, not during prerender. Supabase auth reads the
+  // current time, which Next.js does not allow while prerendering.
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
