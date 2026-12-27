@@ -1,12 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { getAuthPanelData } from "@/lib/auth-panel";
+import { AuthShell } from "@/components/auth-shell";
 import { SignUpForm } from "@/components/sign-up-form";
 
 export const metadata: Metadata = {
@@ -48,27 +46,20 @@ async function SignUpContent({
     redirect(safeNext);
   }
 
-  return (
-    <div className="mx-auto w-full max-w-md space-y-4">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4D6468] transition-colors hover:text-edu-teal"
-      >
-        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-        <span>Back to home</span>
-      </Link>
+  const panel = await getAuthPanelData();
 
+  return (
+    <AuthShell data={panel}>
       <SignUpForm nextPath={safeNext} />
-    </div>
+    </AuthShell>
   );
 }
 
 function AuthSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-md space-y-4">
-      <div className="h-4 w-24 animate-pulse rounded bg-[#E6E1D6]" />
-      <div className="h-[460px] animate-pulse rounded-2xl border border-[#E6E1D6] bg-white" />
-    </div>
+    <AuthShell data={null}>
+      <div className="h-[560px] animate-pulse rounded-2xl bg-white shadow-[0_20px_50px_-24px_rgba(7,59,66,0.38)]" />
+    </AuthShell>
   );
 }
 
@@ -78,14 +69,8 @@ export default function SignUpPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
-        <Suspense fallback={<AuthSkeleton />}>
-          <SignUpContent searchParams={searchParams} />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </div>
+    <Suspense fallback={<AuthSkeleton />}>
+      <SignUpContent searchParams={searchParams} />
+    </Suspense>
   );
 }

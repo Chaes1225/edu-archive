@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local design tool skills
+.agents/
+.codex/
+.cursor/
+.opencode/

@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 
 type LoginFormProps = ComponentPropsWithoutRef<"div"> & {
   nextPath?: string;
+  hint?: string;
 };
 
 function sanitizeNextPath(raw?: string): string {
@@ -24,7 +25,12 @@ function sanitizeNextPath(raw?: string): string {
   return raw;
 }
 
-export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
+export function LoginForm({
+  className,
+  nextPath,
+  hint,
+  ...props
+}: LoginFormProps) {
   const router = useRouter();
   const safeNext = sanitizeNextPath(nextPath);
 
@@ -72,22 +78,25 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-8",
+        "rounded-2xl bg-white p-6 shadow-[0_20px_50px_-24px_rgba(7,59,66,0.38)] sm:p-8",
         className,
       )}
       {...props}
     >
       <div className="mb-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-          Welcome back
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-edu-teal">
+        <h1 className="font-editorial text-[2.25rem] font-normal leading-none tracking-normal text-edu-teal">
           Sign in
         </h1>
-        <p className="mt-1 text-xs text-[#5E7478] sm:text-sm">
-          Enter your email and password to open your account.
+        <p className="mt-2 text-pretty text-xs text-[#5E7478] sm:text-sm">
+          Enter your email and password to sign in.
         </p>
       </div>
+
+      {hint && (
+        <div className="mb-5 rounded-xl border border-[#CBE0DC] bg-edu-mint px-4 py-3 text-xs font-semibold text-edu-teal">
+          {hint}
+        </div>
+      )}
 
       {errorMessage && (
         <div
@@ -118,7 +127,7 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
           />
         </div>
 
@@ -132,7 +141,7 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
             </label>
             <Link
               href="/auth/forgot-password"
-              className="text-xs font-semibold text-edu-coral transition-colors hover:text-edu-teal hover:underline"
+              className="rounded-sm text-xs font-semibold text-[#BE4528] transition-colors hover:text-edu-teal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               Forgot password?
             </Link>
@@ -146,13 +155,13 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+              className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#5E7478] transition-colors hover:bg-edu-mint hover:text-edu-teal"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#5E7478] transition-colors hover:bg-edu-mint hover:text-edu-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               {showPassword ? (
                 <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -166,7 +175,7 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-edu-teal px-5 py-2.5 text-sm font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark disabled:opacity-60"
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-edu-teal px-5 py-2.5 text-sm font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-60"
         >
           {isLoading ? (
             <>
@@ -186,7 +195,7 @@ export function LoginForm({ className, nextPath, ...props }: LoginFormProps) {
         New to EDU Archive?{" "}
         <Link
           href={signUpHref}
-          className="font-bold text-edu-coral transition-colors hover:text-edu-teal hover:underline"
+          className="rounded-sm font-bold text-[#BE4528] transition-colors hover:text-edu-teal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
         >
           Create an account
         </Link>

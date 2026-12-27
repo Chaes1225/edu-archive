@@ -7,6 +7,7 @@ import {
   Bookmark,
   ChevronDown,
   ClipboardCheck,
+  LayoutDashboard,
   LogOut,
   Upload,
 } from "lucide-react";
@@ -110,6 +111,7 @@ export function HeaderUserActions({
   const initial = displayName.charAt(0).toUpperCase() || "A";
   const normalizedRole = (user.role ?? "student").toLowerCase();
   const isStaff = normalizedRole === "admin" || normalizedRole === "faculty";
+  const isAdmin = normalizedRole === "admin";
 
   return (
     <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -202,16 +204,23 @@ export function HeaderUserActions({
 
               {isStaff && (
                 <Link
-                  href="/admin"
+                  href={isAdmin ? "/admin" : "/admin/reviews"}
                   role="menuitem"
                   onClick={() => setOpenMenu(null)}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-edu-teal transition-colors hover:bg-edu-mint"
                 >
-                  <ClipboardCheck
-                    aria-hidden="true"
-                    className="h-4 w-4 text-edu-coral"
-                  />
-                  <span>Review queue</span>
+                  {isAdmin ? (
+                    <LayoutDashboard
+                      aria-hidden="true"
+                      className="h-4 w-4 text-edu-coral"
+                    />
+                  ) : (
+                    <ClipboardCheck
+                      aria-hidden="true"
+                      className="h-4 w-4 text-edu-coral"
+                    />
+                  )}
+                  <span>{isAdmin ? "Admin dashboard" : "Review queue"}</span>
                 </Link>
               )}
             </div>

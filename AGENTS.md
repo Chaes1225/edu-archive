@@ -15,3 +15,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Impeccable UI design skill
+
+Impeccable is installed in this project at `.agents/skills/impeccable/`. The user wants the AI to use it for all UI design work.
+
+Before any UI design, redesign, or UI edit:
+
+1. Read `.agents/skills/impeccable/SKILL.md` and pick the matching command (`shape`, `critique`, `polish`, `audit`, `clarify`, `typeset`, `layout`, `adapt`, and others).
+2. Run `.agents/skills/impeccable/scripts/impeccable.cmd context --target <file-or-route>` once per session, with the project root as the current folder.
+3. Read `reference/craft-floor.md` in the same folder before you edit UI code. Read the command's playbook in `reference/` too.
+4. After UI edits, run `npx impeccable detect <url-or-file>` and fix or intentionally accept each finding. Report which findings you kept and why.
+
+When reviewing a page or a screenshot, always run Impeccable first. Do not give a review from the image alone:
+
+1. Run `npx impeccable detect <url>` at `1440x900` and `390x844` on the live page.
+2. Check the page against `reference/craft-floor.md` (contrast, spacing, type, states, focus rings, copy).
+3. Measure real values in the browser (text sizes, gaps, line counts) instead of guessing from the picture.
+4. Say in the review what was checked with Impeccable, and which findings were kept on purpose.
+
+The project's V4 brand tokens (teal, cream, coral, DM Sans, Instrument Serif) are the brief. Keep them unless the user asks to change them.

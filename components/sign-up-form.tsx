@@ -95,19 +95,16 @@ export function SignUpForm({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-8",
+        "rounded-2xl bg-white p-6 shadow-[0_20px_50px_-24px_rgba(7,59,66,0.38)] sm:p-8",
         className,
       )}
       {...props}
     >
       <div className="mb-6">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-          Get started
-        </p>
-        <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-edu-teal">
+        <h1 className="font-editorial text-[2.25rem] font-normal leading-none tracking-normal text-edu-teal">
           Create an account
         </h1>
-        <p className="mt-1 text-xs text-[#5E7478] sm:text-sm">
+        <p className="mt-2 text-pretty text-xs text-[#5E7478] sm:text-sm">
           Sign up to submit studies and save papers for later.
         </p>
       </div>
@@ -141,7 +138,7 @@ export function SignUpForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="e.g., Juan Dela Cruz"
-            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
           />
         </div>
 
@@ -160,7 +157,7 @@ export function SignUpForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
           />
         </div>
 
@@ -181,13 +178,13 @@ export function SignUpForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+              className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide passwords" : "Show passwords"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#5E7478] transition-colors hover:bg-edu-mint hover:text-edu-teal"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#5E7478] transition-colors hover:bg-edu-mint hover:text-edu-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
             >
               {showPassword ? (
                 <EyeOff aria-hidden="true" className="h-4 w-4" />
@@ -214,14 +211,14 @@ export function SignUpForm({
             value={repeatPassword}
             onChange={(e) => setRepeatPassword(e.target.value)}
             placeholder="Re-enter your password"
-            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
           />
         </div>
 
         <button
           type="submit"
           disabled={isLoading}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-edu-coral px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#BE4528] disabled:opacity-60"
+          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BE4528] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#9E3A22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-60"
         >
           {isLoading ? (
             <>
@@ -241,7 +238,7 @@ export function SignUpForm({
         Already have an account?{" "}
         <Link
           href={loginHref}
-          className="font-bold text-edu-teal transition-colors hover:text-edu-coral hover:underline"
+          className="rounded-sm font-bold text-edu-teal transition-colors hover:text-edu-coral hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white"
         >
           Sign in
         </Link>
