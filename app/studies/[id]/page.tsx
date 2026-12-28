@@ -18,12 +18,39 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StudyActions } from "@/components/study-actions";
 import { CitationBox } from "@/components/citation-box";
+import { CopyGuard } from "@/components/copy-guard";
 
-export const metadata: Metadata = {
-  title: "Study Record — EDU Archive",
-  description:
-    "View study metadata, abstract, suggested citations, and full-text access for BISCAST College of Education undergraduate research.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: StudyPageParams;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const studyId = id.trim();
+
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("studies")
+      .select("title")
+      .eq("id", studyId)
+      .eq("status", "published")
+      .maybeSingle();
+
+    const title = data?.title?.trim();
+    if (title) {
+      return { title: `${title} — EDU Archive` };
+    }
+  } catch {
+    // Use the generic title below if the lookup fails.
+  }
+
+  return {
+    title: "Study Record — EDU Archive",
+    description:
+      "View study metadata, abstract, suggested citations, and full-text access for BISCAST College of Education undergraduate research.",
+  };
+}
 
 type ProgramRelation =
   | { code: string; name: string | null }
@@ -227,10 +254,10 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             {area && areaHref ? (
               <>
                 <Link
-                  href="/research-areas"
+                  href="/browse"
                   className="font-medium text-edu-teal hover:underline"
                 >
-                  Research Areas
+                  Browse
                 </Link>
                 <span aria-hidden="true">/</span>
                 <Link
@@ -260,9 +287,6 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             <span className="inline-flex items-center rounded-full bg-edu-teal px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-edu-cream">
               {program.code}
             </span>
-            <span className="inline-flex items-center rounded-full bg-white px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-edu-coral shadow-sm">
-              Research
-            </span>
             {area && areaHref && (
               <Link
                 href={areaHref}
@@ -274,7 +298,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
           </div>
 
           {/* Title */}
-          <h1 className="mt-4 max-w-4xl text-2xl font-extrabold leading-tight tracking-tight text-edu-teal sm:text-4xl">
+          <h1 className="mt-4 max-w-4xl text-balance text-2xl font-extrabold leading-tight tracking-tight text-edu-teal sm:text-4xl">
             {study.title || "Untitled study"}
           </h1>
 
@@ -323,18 +347,27 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             aria-labelledby="abstract-heading"
             className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-8"
           >
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-              Overview
-            </p>
             <h2
               id="abstract-heading"
-              className="mt-1 text-xl font-extrabold tracking-tight text-edu-teal"
+              className="text-xl font-extrabold tracking-tight text-edu-teal"
             >
               Abstract
             </h2>
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[#3D5558] sm:text-[15px]">
-              {study.abstract?.trim() || "No abstract provided for this study."}
-            </p>
+            {user ? (
+              <p className="mt-4 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-[#3D5558] sm:text-[15px]">
+                {study.abstract?.trim() || "No abstract provided for this study."}
+              </p>
+            ) : (
+              <>
+                <CopyGuard className="mt-4 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-[#3D5558] sm:text-[15px]">
+                  {study.abstract?.trim() || "No abstract provided for this study."}
+                </CopyGuard>
+                <p className="mt-4 text-pretty text-xs font-medium text-[#5E7478]">
+                  Guests can read the abstract but cannot copy it. Sign in to
+                  copy the abstract or citation, or to read the full PDF.
+                </p>
+              </>
+            )}
           </section>
 
           {/* Clickable Keywords */}
@@ -366,11 +399,13 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             </section>
           )}
 
-          {/* Single inline citation switcher (APA 7 | MLA 9 | Chicago) */}
+          {/* Inline citation switcher (APA 7 | MLA 9 | Chicago | IEEE) */}
           <CitationBox
             title={study.title || "Untitled study"}
             authors={authors}
             year={study.year}
+            canCopy={Boolean(user)}
+            loginHref={`/auth/login?next=${encodeURIComponent(`/studies/${study.id}`)}`}
           />
 
           {/* Related studies in the same research area */}
@@ -378,12 +413,9 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             <section aria-labelledby="related-heading" className="pt-2">
               <div className="flex items-baseline justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-                    Keep exploring
-                  </p>
                   <h2
                     id="related-heading"
-                    className="mt-1 text-xl font-extrabold tracking-tight text-edu-teal"
+                    className="text-xl font-extrabold tracking-tight text-edu-teal"
                   >
                     Related studies in Area {areaNum}
                   </h2>
@@ -410,14 +442,14 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                       className="group flex items-center justify-between gap-4 rounded-xl border border-[#E6E1D6] bg-white px-5 py-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:shadow-md"
                     >
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#2D6E75]">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#2D6E75]">
                           {getRelatedProgramCode(item.programs)} ·{" "}
                           {item.school_year || item.year}
                         </p>
                         <p className="mt-1 truncate text-sm font-bold text-edu-teal group-hover:underline">
                           {item.title || "Untitled study"}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-[#6B8083]">
+                        <p className="mt-0.5 truncate text-xs text-[#5E7478]">
                           {itemAuthors.length > 0
                             ? itemAuthors.join(", ")
                             : "Unknown author"}
@@ -425,7 +457,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                       </div>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-[#6B8083] transition-colors group-hover:text-edu-coral"
+                        className="h-4 w-4 shrink-0 text-[#5E7478] transition-colors group-hover:text-edu-coral"
                       />
                     </Link>
                   );
@@ -444,7 +476,8 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
             <div className="mt-4">
               <StudyActions
                 studyId={study.id}
-                filePath={study.file_path}
+                filePath={user ? study.file_path : null}
+                hasFile={Boolean(study.file_path?.trim())}
                 userId={user?.id ?? null}
                 initialSaved={initialSaved}
               />
@@ -462,7 +495,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                   className="mt-0.5 h-4 w-4 shrink-0 text-edu-teal"
                 />
                 <div>
-                  <dt className="font-semibold text-[#6B8083]">Program</dt>
+                  <dt className="font-semibold text-[#5E7478]">Program</dt>
                   <dd className="mt-0.5 font-bold text-edu-teal">
                     {program.code}
                     {program.name ? ` — ${program.name}` : ""}
@@ -477,7 +510,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                     className="mt-0.5 h-4 w-4 shrink-0 text-edu-teal"
                   />
                   <div>
-                    <dt className="font-semibold text-[#6B8083]">
+                    <dt className="font-semibold text-[#5E7478]">
                       Research area
                     </dt>
                     <dd className="mt-0.5 font-bold text-edu-teal">
@@ -498,7 +531,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                   className="mt-0.5 h-4 w-4 shrink-0 text-edu-teal"
                 />
                 <div>
-                  <dt className="font-semibold text-[#6B8083]">School year</dt>
+                  <dt className="font-semibold text-[#5E7478]">School year</dt>
                   <dd className="mt-0.5 font-bold text-edu-teal">{yearLabel}</dd>
                 </div>
               </div>
@@ -510,13 +543,13 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
                     className="mt-0.5 h-4 w-4 shrink-0 text-edu-teal"
                   />
                   <div className="min-w-0">
-                    <dt className="font-semibold text-[#6B8083]">Document</dt>
+                    <dt className="font-semibold text-[#5E7478]">Document</dt>
                     <dd className="mt-0.5 font-bold text-edu-teal">
                       <span className="block break-words [overflow-wrap:anywhere]">
                         {cleanFileName(study.file_name)}
                       </span>
                       {formattedSize && (
-                        <span className="mt-0.5 block whitespace-nowrap text-[11px] font-semibold text-[#6B8083]">
+                        <span className="mt-0.5 block whitespace-nowrap text-[11px] font-semibold text-[#5E7478]">
                           {formattedSize}
                         </span>
                       )}
@@ -526,7 +559,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
               )}
 
               {formattedDate && (
-                <div className="border-t border-[#EFEAE0] pt-3 text-[11px] text-[#6B8083]">
+                <div className="border-t border-[#EFEAE0] pt-3 text-xs text-[#5E7478]">
                   Archived on{" "}
                   <span className="font-semibold text-edu-teal">
                     {formattedDate}

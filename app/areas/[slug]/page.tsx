@@ -11,7 +11,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const metadata: Metadata = {
   title: "Research Area — EDU Archive",
   description:
-    "Explore published education research studies by cluster and teacher-education program.",
+    "Explore published education research studies by research area and teacher-education program.",
 };
 
 type Area = {
@@ -210,7 +210,7 @@ async function AreaContent({
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
-            className={`text-xs ${isFiltered ? "text-[#A9C0C2]" : "text-[#4D6468]"}`}
+            className={`text-xs ${isFiltered ? "text-edu-cream-soft" : "text-[#4D6468]"}`}
           >
             <Link
               href="/"
@@ -237,36 +237,26 @@ async function AreaContent({
             <span aria-current="page">Area {numLabel}</span>
           </nav>
 
-          {/* Badges */}
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] ${
-                isFiltered
-                  ? "border border-white/20 bg-[#0B464E] text-edu-cream"
-                  : "bg-edu-teal text-edu-cream"
-              }`}
-            >
-              Area {numLabel}
-            </span>
-            {activeProgram && (
+          {activeProgram && (
+            <div className="mb-3 mt-4 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-edu-gold px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-edu-teal">
                 {activeProgram.code}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
             {currentArea.name}
           </h1>
 
           <p
-            className={`mt-2 max-w-2xl text-sm leading-relaxed ${
-              isFiltered ? "text-[#C8D8D8]" : "text-[#4D6468]"
+            className={`mt-2 max-w-2xl text-pretty text-sm leading-relaxed ${
+              isFiltered ? "text-edu-cream-soft" : "text-[#4D6468]"
             }`}
           >
             {activeProgram
               ? `Published studies from ${activeProgram.name || `the ${activeProgram.code} program`} tagged under this research area.`
-              : "Explore published research records tagged under this cluster, or filter by teacher-education program."}
+              : "Explore published research records tagged under this research area, or filter by teacher-education program."}
           </p>
 
           {/* Program filter switcher scoped to the current area */}
@@ -286,10 +276,10 @@ async function AreaContent({
               >
                 <span>All programs</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                  className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                     !isFiltered
                       ? "bg-white/15 text-edu-cream"
-                      : "bg-white/10 text-[#C8D8D8]"
+                      : "bg-white/10 text-edu-cream-soft"
                   }`}
                 >
                   {currentAreaAllProgramsCount}
@@ -316,11 +306,11 @@ async function AreaContent({
                   >
                     <span>{program.code}</span>
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                         isSelected
                           ? "bg-black/10 text-edu-teal"
                           : isFiltered
-                            ? "bg-white/10 text-[#C8D8D8]"
+                            ? "bg-white/10 text-edu-cream-soft"
                             : "bg-edu-cream-soft text-[#4D6468]"
                       }`}
                     >
@@ -340,7 +330,7 @@ async function AreaContent({
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-[#E6E1D6] bg-white p-3 shadow-sm">
             <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-              Browse by cluster
+              Browse by research area
             </p>
             <ul className="space-y-1">
               {areaList.map((area) => {
@@ -377,12 +367,12 @@ async function AreaContent({
                       </span>
 
                       <span
-                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                        className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                           isActive
                             ? "bg-white/15 text-edu-cream"
                             : sidebarCount > 0
                               ? "bg-edu-mint text-edu-teal"
-                              : "bg-edu-cream-soft text-[#6B8083]"
+                              : "bg-edu-cream-soft text-[#4D6468]"
                         }`}
                       >
                         {sidebarCount}
@@ -433,7 +423,7 @@ async function AreaContent({
                   ? `No published ${activeProgram.code} studies in Area ${numLabel} yet`
                   : `No published studies in Area ${numLabel} yet`}
               </p>
-              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B8083]">
+              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#5E7478]">
                 {activeProgram && currentAreaAllProgramsCount > 0
                   ? `${currentAreaAllProgramsCount} ${currentAreaAllProgramsCount === 1 ? "study exists" : "studies exist"} in ${currentArea.name} under other programs.`
                   : `Research outputs tagged under ${currentArea.name} will appear here once approved by faculty or an admin.`}
@@ -499,10 +489,10 @@ async function AreaContent({
                             >
                               ·
                             </span>
-                            <span className="rounded-full bg-edu-cream-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-edu-teal">
+                            <span className="rounded-full bg-edu-cream-soft px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-edu-teal">
                               {programCode}
                             </span>
-                            <span className="text-[11px] font-medium text-[#6B8083]">
+                            <span className="text-[11px] font-medium text-[#5E7478]">
                               {yearLabel}
                             </span>
                           </div>
@@ -515,13 +505,13 @@ async function AreaContent({
                             {study.abstract || "No abstract provided."}
                           </p>
 
-                          <p className="mt-3 truncate text-xs font-medium text-[#6B8083]">
+                          <p className="mt-3 truncate text-xs font-medium text-[#5E7478]">
                             {authors}
                           </p>
                         </div>
                       </div>
 
-                      <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-edu-cream-soft text-edu-teal transition-colors group-hover:bg-edu-teal group-hover:text-edu-cream">
+                      <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-edu-cream-soft text-edu-teal transition-colors group-hover:bg-edu-teal group-hover:text-edu-cream sm:h-8 sm:w-8">
                         <ArrowUpRight
                           aria-hidden="true"
                           className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

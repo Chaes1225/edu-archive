@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 export const metadata: Metadata = {
   title: "Research Areas — EDU Archive",
   description:
-    "Browse all 10 College of Education research areas and see how many studies each one has.",
+    "Browse all College of Education research areas and see how many studies each one has.",
 };
 
 type ResearchAreasSearchParams = Promise<{
@@ -106,22 +106,15 @@ async function ResearchAreasHub({
         }`}
       >
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <p
-              className={`text-[11px] font-bold uppercase tracking-[0.16em] ${
-                isFiltered ? "text-edu-gold" : "text-edu-coral"
-              }`}
-            >
-              {isFiltered ? "Program research areas" : "Research areas"}
-            </p>
-            {activeProgram && (
+          {activeProgram && (
+            <div className="mb-3 flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center rounded-full bg-edu-gold px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-edu-teal">
                 {activeProgram.code}
               </span>
-            )}
-          </div>
+            </div>
+          )}
 
-          <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
             {activeProgram
               ? `Research areas in ${activeProgram.code}`
               : "Explore research areas"}
@@ -129,12 +122,12 @@ async function ResearchAreasHub({
 
           <p
             className={`mt-2.5 max-w-2xl text-sm leading-relaxed sm:text-base ${
-              isFiltered ? "text-[#C8D8D8]" : "text-[#4D6468]"
+              isFiltered ? "text-edu-cream-soft" : "text-[#4D6468]"
             }`}
           >
             {activeProgram
               ? `Showing study counts from ${activeProgram.name || `the ${activeProgram.code} program`} in all ${areaList.length} research areas.`
-              : "Browse all 10 College of Education research areas in one place. Pick a program to see how many studies each area has."}
+              : "Browse all College of Education research areas in one place. Pick a program to see how many studies each area has."}
           </p>
 
           {/* Program filter switcher with live totals */}
@@ -153,10 +146,10 @@ async function ResearchAreasHub({
             >
               <span>All programs</span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                   !isFiltered
                     ? "bg-white/15 text-edu-cream"
-                    : "bg-white/10 text-[#C8D8D8]"
+                    : "bg-white/10 text-edu-cream-soft"
                 }`}
               >
                 {studyList.length}
@@ -182,11 +175,11 @@ async function ResearchAreasHub({
                 >
                   <span>{program.code}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                       isSelected
                         ? "bg-black/10 text-edu-teal"
                         : isFiltered
-                          ? "bg-white/10 text-[#C8D8D8]"
+                          ? "bg-white/10 text-edu-cream-soft"
                           : "bg-edu-cream-soft text-[#4D6468]"
                     }`}
                   >
@@ -234,7 +227,7 @@ async function ResearchAreasHub({
             <p className="mt-3 text-sm font-semibold text-edu-teal">
               No research areas found yet
             </p>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B8083]">
+            <p className="mx-auto mt-1 max-w-sm text-xs text-[#5E7478]">
               The list of research areas is not ready yet. Please check again
               later.
             </p>
@@ -257,7 +250,7 @@ async function ResearchAreasHub({
                   <span
                     className={`w-7 shrink-0 pt-0.5 text-sm font-extrabold tabular-nums ${
                       isEmpty
-                        ? "text-[#B8C7C8]"
+                        ? "text-[#5E7478]"
                         : "text-edu-coral transition-colors group-hover:text-edu-teal"
                     }`}
                   >
@@ -268,7 +261,7 @@ async function ResearchAreasHub({
                     <div className="flex items-start justify-between gap-3">
                       <h2
                         className={`text-base font-bold leading-snug ${
-                          isEmpty ? "text-[#6B8083]" : "text-edu-teal"
+                          isEmpty ? "text-[#5E7478]" : "text-edu-teal"
                         }`}
                       >
                         {area.name}
@@ -277,7 +270,7 @@ async function ResearchAreasHub({
                         className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
                           areaCount > 0
                             ? "bg-edu-mint text-edu-teal"
-                            : "bg-edu-cream-soft text-[#6B8083]"
+                            : "bg-edu-cream-soft text-[#4D6468]"
                         }`}
                       >
                         {countLabel}
@@ -287,7 +280,7 @@ async function ResearchAreasHub({
                     <span
                       className={`mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] ${
                         isEmpty
-                          ? "text-[#8A9A9C]"
+                          ? "text-[#5E7478]"
                           : "text-[#2D6E75] transition-colors group-hover:text-edu-coral"
                       }`}
                     >

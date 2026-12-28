@@ -172,8 +172,8 @@ export function HeaderUserActions({
               <p className="truncate text-sm font-extrabold text-edu-teal">
                 {displayName}
               </p>
-              <p className="truncate text-[11px] text-[#6B8083]">{user.email}</p>
-              <span className="mt-1.5 inline-flex rounded-full bg-edu-mint px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-edu-teal">
+              <p className="truncate text-[11px] text-[#5E7478]">{user.email}</p>
+              <span className="mt-1.5 inline-flex rounded-full bg-edu-mint px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-edu-teal">
                 {formatRoleLabel(user.role)}
               </span>
             </div>

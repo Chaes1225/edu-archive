@@ -79,7 +79,7 @@
   --edu-teal-dark: #062b30;
   --edu-cream: #faf8f3;
   --edu-cream-soft: #f3efe6;
-  --edu-coral: #d15334;
+  --edu-coral: #be4528;
   --edu-gold: #efc05a;
   --edu-mint: #dcebe8;
   --edu-peach: #fbe1d4;
@@ -169,6 +169,18 @@
 
 .edu-area-row:hover {
   transform: translateY(-2px);
+}
+
+/* Keyboard focus: one visible ring in the V4 palette on every control.
+   Controls that already set their own ring (auth pages, inputs) keep it. */
+:where(a, button, input, select, textarea, summary, [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--edu-teal);
+  outline-offset: 2px;
+}
+
+/* On dark teal surfaces the ring switches to gold so it stays visible */
+:where(.bg-edu-teal, .bg-edu-teal-dark) :where(a, button, input, select, textarea, [role="tab"], [tabindex]):focus-visible {
+  outline-color: var(--edu-gold);
 }
 
 /* Accessibility: respect OS "Reduce motion" settings */

@@ -2,6 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
 
+// Pages that require a signed-in account.
+const PRIVATE_PATHS = ["/upload", "/bookmarks", "/admin", "/protected"];
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -47,15 +50,29 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  if (
-    request.nextUrl.pathname !== "/" &&
-    !user &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    // no user, potentially respond by redirecting the user to the login page
+  const pathname = request.nextUrl.pathname;
+
+  // Old /login links: send them to the real sign-in page.
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = user ? "/" : "/auth/login";
+    if (user) {
+      url.search = "";
+    }
+    return NextResponse.redirect(url);
+  }
+
+  // Public pages (home, browse, about, research areas, study records, areas)
+  // stay open to guests. Only these paths need an account.
+  const isPrivatePath = PRIVATE_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
+
+  if (!user && isPrivatePath && !pathname.startsWith("/auth")) {
+    // No user: send them to sign in, then back to the page they wanted.
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
+    url.search = `?next=${encodeURIComponent(pathname)}`;
     return NextResponse.redirect(url);
   }
 

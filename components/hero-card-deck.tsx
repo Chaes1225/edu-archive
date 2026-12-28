@@ -16,13 +16,14 @@ export type HeroDeckCard = {
   isPlaceholder?: boolean;
 };
 
-// Shown automatically while the database has 0 published studies
+// Shown automatically while the database has 0 published studies.
+// Lists the four real COED programs: BEED, BSED, BTLED, BTVTED.
 const DEFAULT_PLACEHOLDER_CARDS: HeroDeckCard[] = [
   {
     id: "placeholder-beed",
     programCode: "BEED",
-    researchType: "RESEARCH",
-    yearLabel: "YEAR",
+    researchType: "Undergraduate research",
+    yearLabel: "",
     title: "Explore BEED undergraduate research",
     authors: "No published studies yet — view collection",
     href: "/browse?program=BEED",
@@ -31,18 +32,28 @@ const DEFAULT_PLACEHOLDER_CARDS: HeroDeckCard[] = [
   {
     id: "placeholder-bsed",
     programCode: "BSED",
-    researchType: "RESEARCH",
-    yearLabel: "YEAR",
+    researchType: "Undergraduate research",
+    yearLabel: "",
     title: "Explore BSED undergraduate research",
     authors: "No published studies yet — view collection",
     href: "/browse?program=BSED",
     isPlaceholder: true,
   },
   {
+    id: "placeholder-btled",
+    programCode: "BTLED",
+    researchType: "Undergraduate research",
+    yearLabel: "",
+    title: "Explore BTLED undergraduate research",
+    authors: "No published studies yet — view collection",
+    href: "/browse?program=BTLED",
+    isPlaceholder: true,
+  },
+  {
     id: "placeholder-btvted",
     programCode: "BTVTED",
-    researchType: "RESEARCH",
-    yearLabel: "YEAR",
+    researchType: "Undergraduate research",
+    yearLabel: "",
     title: "Explore BTVTED undergraduate research",
     authors: "No published studies yet — view collection",
     href: "/browse?program=BTVTED",
@@ -126,7 +137,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
 
   return (
     <div
-      className="mx-auto w-full max-w-[340px] sm:max-w-[360px]"
+      className="mx-auto w-full max-w-[300px] sm:max-w-[360px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -138,7 +149,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
         <div
           aria-hidden="true"
           onClick={() => total > 1 && setActiveIndex(leftIndex)}
-          className={`absolute left-0 top-6 h-[340px] w-[82%] origin-bottom-left -rotate-[8deg] rounded-[22px] border p-5 shadow-lg transition-all duration-500 sm:h-[365px] ${leftTheme.surface} ${total > 1 ? "cursor-pointer hover:-rotate-[10deg]" : ""
+          className={`absolute left-0 top-6 h-[340px] w-[82%] origin-bottom-left -rotate-[4deg] rounded-[22px] border p-5 shadow-lg transition-all duration-500 sm:h-[365px] sm:-rotate-[8deg] ${leftTheme.surface} ${total > 1 ? "cursor-pointer hover:-rotate-[6deg] sm:hover:-rotate-[10deg]" : ""
             }`}
         >
           <span
@@ -155,7 +166,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
         <div
           aria-hidden="true"
           onClick={() => total > 1 && setActiveIndex(rightIndex)}
-          className={`absolute right-0 top-6 h-[340px] w-[82%] origin-bottom-right rotate-[6deg] rounded-[22px] border p-5 shadow-lg transition-all duration-500 sm:h-[365px] ${rightTheme.surface} ${total > 1 ? "cursor-pointer hover:rotate-[8deg]" : ""
+          className={`absolute right-0 top-6 h-[340px] w-[82%] origin-bottom-right rotate-[3deg] rounded-[22px] border p-5 shadow-lg transition-all duration-500 sm:h-[365px] sm:rotate-[6deg] ${rightTheme.surface} ${total > 1 ? "cursor-pointer hover:rotate-[5deg] sm:hover:rotate-[8deg]" : ""
             }`}
         >
           <span
@@ -180,26 +191,28 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
               {activeCard.programCode}
             </p>
             <p
-              className={`mt-2 text-[10px] font-bold uppercase tracking-[0.12em] ${activeTheme.muted}`}
+              className={`mt-2 text-[11px] font-bold uppercase tracking-[0.12em] ${activeTheme.muted}`}
             >
-              {activeCard.researchType} · {activeCard.yearLabel}
+              {[activeCard.researchType, activeCard.yearLabel]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
 
             {/* Divider */}
             <div className={`my-4 border-t ${activeTheme.divider}`} />
 
             {/* Study title & authors */}
-            <h2 className="line-clamp-3 text-xl font-bold leading-snug tracking-tight text-edu-teal">
+            <h2 className="text-xl font-bold leading-snug tracking-tight text-edu-teal [overflow-wrap:anywhere]">
               {activeCard.title}
             </h2>
-            <p className={`mt-1.5 line-clamp-1 text-xs font-medium ${activeTheme.muted}`}>
+            <p className={`mt-1.5 line-clamp-2 text-xs font-medium ${activeTheme.muted}`}>
               {activeCard.authors}
             </p>
 
-            {/* Real abstract snippet when available, otherwise clean V4 preview lines */}
+            {/* Short abstract preview when available, otherwise clean V4 preview lines */}
             {!activeCard.isPlaceholder && activeCard.abstract ? (
               <p
-                className={`mt-6 line-clamp-3 text-xs leading-relaxed ${activeTheme.muted}`}
+                className={`mt-5 line-clamp-5 text-xs leading-relaxed [overflow-wrap:anywhere] ${activeTheme.muted}`}
               >
                 {activeCard.abstract}
               </p>
@@ -249,7 +262,7 @@ export function HeroCardDeck({ cards = [] }: { cards?: HeroDeckCard[] }) {
                 aria-label={`Show ${card.programCode} card`}
                 aria-pressed={isActive}
                 onClick={() => setActiveIndex(index)}
-                className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${isActive
+                className={`flex h-11 w-11 items-center justify-center rounded-full border transition-colors sm:h-6 sm:w-6 ${isActive
                     ? "border-edu-gold bg-[#0A4E57]"
                     : "border-white/25 bg-transparent hover:border-white/60"
                   }`}

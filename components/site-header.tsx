@@ -75,15 +75,15 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 w-full border-b border-[#E6E1D6] bg-edu-cream text-edu-teal">
       <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* V4 brand lockup */}
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-edu-teal text-edu-gold shadow-sm transition-colors group-hover:bg-edu-teal-dark">
+        <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-edu-teal text-edu-gold shadow-sm transition-colors group-hover:bg-edu-teal-dark">
             <Archive aria-hidden="true" className="h-[18px] w-[18px]" />
           </span>
-          <span className="flex flex-col">
-            <span className="text-sm font-extrabold uppercase leading-none tracking-tight text-edu-teal sm:text-[15px]">
+          <span className="flex min-w-0 flex-col">
+            <span className="whitespace-nowrap text-sm font-extrabold uppercase leading-none tracking-tight text-edu-teal sm:text-[15px]">
               EDU ARCHIVE
             </span>
-            <span className="mt-1 text-[9px] font-semibold uppercase leading-none tracking-[0.08em] text-[#5E7478] sm:text-[10px]">
+            <span className="mt-1 hidden text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-[#5E7478] sm:block">
               BISCAST · College of Education
             </span>
           </span>

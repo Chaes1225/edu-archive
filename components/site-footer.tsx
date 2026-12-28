@@ -23,19 +23,19 @@ export function SiteFooter() {
             <p className="text-base font-extrabold uppercase tracking-tight text-edu-cream">
               EDU ARCHIVE
             </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#C8D8D8]">
+            <p className="mt-1.5 text-sm leading-relaxed text-edu-cream-soft">
               A digital home for education research at BISCAST.
             </p>
           </div>
 
           {/* Right: Explore links */}
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#95AEB1]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-cream-soft">
               Explore
             </p>
             <nav
               aria-label="Footer navigation"
-              className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#C8D8D8]"
+              className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-edu-cream-soft"
             >
               {EXPLORE_LINKS.map((link) => (
                 <Link
@@ -51,7 +51,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom legal bar */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#95AEB1] sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-xs text-edu-cream-soft sm:flex-row sm:items-center">
           <p>
             © 2026 EDU Archive · Bicol State College of Applied Sciences and
             Technology

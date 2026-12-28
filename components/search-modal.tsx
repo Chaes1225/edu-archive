@@ -88,7 +88,7 @@ export function SearchModal({
         {/* Top bar: eyebrow + mint close button */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-edu-coral">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
               Search the repository
             </p>
             <h2
@@ -124,11 +124,11 @@ export function SearchModal({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search a title, author, keyword, or program..."
-            className="w-full min-w-0 bg-transparent py-1 text-sm text-edu-teal placeholder:text-[#7D9194] focus:outline-none"
+            className="w-full min-w-0 bg-transparent py-1 text-sm text-edu-teal placeholder:text-[#5E7478] focus:outline-none"
           />
           <button
             type="submit"
-            className="shrink-0 rounded-lg bg-edu-coral px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#BE4528]"
+            className="shrink-0 rounded-lg bg-edu-coral px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#9E3A22]"
           >
             Search
           </button>
@@ -136,7 +136,7 @@ export function SearchModal({
 
         {/* Recent searches section (live from Supabase recent_searches) */}
         <div className="mt-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-edu-coral">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
             Recent searches
           </p>
 
@@ -156,7 +156,7 @@ export function SearchModal({
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Clock
                         aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-[#6B8083]"
+                        className="h-4 w-4 shrink-0 text-[#5E7478]"
                       />
                       <span className="truncate">{term}</span>
                     </span>
@@ -174,7 +174,7 @@ export function SearchModal({
         {/* Explore by program pills */}
         {programs.length > 0 && (
           <div className="mt-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-edu-coral">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
               Explore by program
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -192,7 +192,7 @@ export function SearchModal({
           </div>
         )}
 
-        <p className="mt-5 text-[11px] text-[#6B8083]">
+        <p className="mt-5 text-[11px] text-[#5E7478]">
           Choose a recent search or a program to start exploring.
         </p>
       </div>
@@ -231,11 +231,11 @@ export function HeroSearchTrigger({
             aria-hidden="true"
             className="ml-3.5 h-4 w-4 shrink-0 text-[#5E7478]"
           />
-          <span className="truncate px-3 py-2 text-sm text-[#7D9194]">
+          <span className="truncate px-3 py-2 text-sm text-[#5E7478]">
             Search by title, author, keyword, or program...
           </span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-edu-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-[#BE4528]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-edu-coral px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-[#9E3A22]">
           <span>Search</span>
           <ArrowRight
             aria-hidden="true"

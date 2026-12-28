@@ -42,23 +42,23 @@ const HOW_IT_WORKS_STEPS = [
     step: "01",
     title: "Search or browse freely",
     description:
-      "Anyone can search titles, abstracts, authors, and keywords on Browse, or explore all 10 research clusters filtered by program.",
+      "Anyone can search titles, abstracts, authors, and keywords on Browse, or explore all research areas by program.",
     icon: Search,
     iconStyle: "bg-edu-mint text-edu-teal",
   },
   {
     step: "02",
-    title: "Inspect records & copy citations",
+    title: "Read records & view citations",
     description:
-      "Open any published study record to read its full abstract, jump to related studies, and copy formatted APA 7, MLA 9, or Chicago citations.",
+      "Open any published study record to read its full abstract, jump to related studies, and view APA 7, MLA 9, Chicago, or IEEE citations.",
     icon: Layers,
     iconStyle: "bg-edu-peach text-edu-coral",
   },
   {
     step: "03",
-    title: "Sign in for PDFs & bookmarks",
+    title: "Sign in to copy, save & read PDFs",
     description:
-      "Registered members can save studies to their personal library and open full-text PDF documents through temporary 5-minute signed links.",
+      "Signed-in members can copy citations, save studies to their personal library, and open full-text PDF documents through short-lived 5-minute links.",
     icon: Lock,
     iconStyle: "bg-edu-cream-soft text-edu-teal",
   },
@@ -145,12 +145,9 @@ async function AboutDynamicOverview() {
 
       {/* Participating Programs from Supabase */}
       {programList.length > 0 && (
-        <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-7">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-            Participating programs
-          </p>
-          <h2 className="mt-1 text-lg font-extrabold tracking-tight text-edu-teal">
-            College of Education collections
+        <section>
+          <h2 className="text-lg font-extrabold tracking-tight text-edu-teal">
+            College of Education programs
           </h2>
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -158,24 +155,24 @@ async function AboutDynamicOverview() {
               <Link
                 key={program.id}
                 href={`/research-areas?program=${encodeURIComponent(program.code)}`}
-                className="group flex items-start justify-between gap-3 rounded-xl border border-[#EFEAE0] bg-[#FBF9F4] p-4 transition-colors hover:border-edu-teal hover:bg-edu-mint"
+                className="group flex items-start justify-between gap-3 rounded-xl border border-[#E6E1D6] bg-white p-4 shadow-sm transition-colors hover:border-edu-teal hover:bg-edu-mint"
               >
                 <div className="min-w-0">
-                  <span className="inline-flex rounded-full bg-edu-teal px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-edu-cream">
+                  <span className="inline-flex rounded-full bg-edu-teal px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.1em] text-edu-cream">
                     {program.code}
                   </span>
-                  <p className="mt-2 text-xs font-semibold leading-snug text-edu-teal sm:text-sm">
+                  <p className="mt-2 text-pretty text-xs font-semibold leading-snug text-edu-teal sm:text-sm">
                     {program.name || `${program.code} Program`}
                   </p>
                 </div>
                 <ArrowRight
                   aria-hidden="true"
-                  className="mt-1 h-4 w-4 shrink-0 text-[#6B8083] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-edu-teal"
+                  className="mt-1 h-4 w-4 shrink-0 text-[#5E7478] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-edu-teal"
                 />
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
@@ -219,13 +216,10 @@ export default function AboutPage() {
               <span aria-current="page">About</span>
             </nav>
 
-            <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
-              About &amp; help
-            </p>
-            <h1 className="mt-2 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="max-w-3xl text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
               Preserving College of Education undergraduate research
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#4D6468] sm:text-base">
+            <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-[#4D6468] sm:text-base">
               EDU Archive is the centralized digital research repository for the
               College of Education at Bicol State College of Applied Sciences
               and Technology (BISCAST), built to make approved undergraduate
@@ -264,12 +258,9 @@ export default function AboutPage() {
             className="scroll-mt-24 space-y-5"
           >
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
-                Guide
-              </p>
               <h2
                 id="how-it-works-heading"
-                className="mt-1 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl"
+                className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl"
               >
                 How it works
               </h2>
@@ -311,7 +302,7 @@ export default function AboutPage() {
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 href="/browse"
-                className="inline-flex items-center gap-1.5 rounded-full bg-edu-coral px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#BE4528]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-edu-coral px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#9E3A22]"
               >
                 <span>Browse the archive</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -338,9 +329,6 @@ export default function AboutPage() {
                   <ShieldCheck aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-                    Data protection
-                  </p>
                   <h2
                     id="privacy-heading"
                     className="text-xl font-extrabold tracking-tight text-edu-teal"
@@ -402,9 +390,6 @@ export default function AboutPage() {
                   <Eye aria-hidden="true" className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
-                    Inclusive access
-                  </p>
                   <h2
                     id="accessibility-heading"
                     className="text-xl font-extrabold tracking-tight text-edu-teal"
@@ -414,7 +399,7 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <p className="mt-4 text-sm leading-relaxed text-[#4D6468]">
+              <p className="mt-4 text-pretty text-sm leading-relaxed text-[#4D6468]">
                 The repository is designed for clear reading and navigation
                 across desktop and mobile screens.
               </p>
@@ -427,7 +412,7 @@ export default function AboutPage() {
                   />
                   <span>
                     Structured landmarks, labeled form inputs, breadcrumbs, and
-                    keyboard-focusable controls across pages.
+                    visible focus rings on controls across pages.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -436,8 +421,8 @@ export default function AboutPage() {
                     className="mt-0.5 h-4 w-4 shrink-0 text-edu-coral"
                   />
                   <span>
-                    High-contrast deep teal, cream, and coral typography paired
-                    with tabular numerals for readable counts.
+                    Deep teal and cream colors, with darker coral accents,
+                    keep text easy to read. Counts use tabular numerals.
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -463,16 +448,13 @@ export default function AboutPage() {
           >
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div className="max-w-2xl">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-gold">
-                  Contact &amp; inquiries
-                </p>
                 <h2
                   id="contact-heading"
-                  className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl"
+                  className="text-balance text-2xl font-extrabold tracking-tight sm:text-3xl"
                 >
                   Reach the repository office
                 </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#C8D8D8]">
+                <p className="mt-2.5 text-pretty text-sm leading-relaxed text-edu-cream-soft">
                   For submission questions, metadata corrections, access
                   requests, or privacy inquiries, coordinate directly with the
                   College of Education office or your program research adviser.

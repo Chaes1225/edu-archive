@@ -35,3 +35,11 @@ When reviewing a page or a screenshot, always run Impeccable first. Do not give 
 4. Say in the review what was checked with Impeccable, and which findings were kept on purpose.
 
 The project's V4 brand tokens (teal, cream, coral, DM Sans, Instrument Serif) are the brief. Keep them unless the user asks to change them.
+
+## Current state (keep this note up to date)
+
+- The Impeccable folders `.agents/`, `.codex/`, `.cursor/`, `.opencode/` are local tools only. They are listed in `.gitignore` and are not in Git. Do not commit them.
+- `AGENTS.md` and `PRODUCT.md` are tracked in Git. Read both before UI work.
+- Auth pages (`/auth/login`, `/auth/sign-up`) use a split shell with a flat teal panel, one elevation on the card, 16px card corners, and cards that start at the same height on both pages.
+- Admin pages are split into `/admin`, `/admin/reviews`, and `/admin/users`.
+- Known open items are listed under "Capabilities and Constraints" in `PRODUCT.md`.

@@ -28,6 +28,7 @@ type RecentStudy = {
   authors: string[] | null;
   school_year: string | null;
   year: number;
+  research_type: string | null;
   programs: ProgramRelation;
 };
 
@@ -89,7 +90,7 @@ const FOLDER_CARDS = [
     surface: "bg-edu-teal text-edu-cream border-[#0B4A53]",
     tab: "bg-edu-teal",
     iconBox: "text-edu-gold",
-    descText: "text-[#C8D8D8]",
+    descText: "text-edu-cream-soft",
     divider: "border-white/15",
     ctaText: "text-edu-cream",
   },
@@ -127,10 +128,10 @@ const FOLDER_CARDS = [
     icon: Layers,
     surface: "bg-edu-peach text-edu-teal border-[#EBC6B5]",
     tab: "bg-edu-peach",
-    iconBox: "text-edu-coral",
+    iconBox: "text-[#9E3A22]",
     descText: "text-[#634E46]",
     divider: "border-black/10",
-    ctaText: "text-edu-coral",
+    ctaText: "text-[#9E3A22]",
   },
 ] as const;
 
@@ -160,7 +161,7 @@ async function HomepageData() {
     supabase
       .from("studies")
       .select(
-        "id, title, abstract, authors, school_year, year, programs(code)",
+        "id, title, abstract, authors, school_year, year, research_type, programs(code)",
       )
       .eq("status", "published")
       .order("created_at", { ascending: false })
@@ -201,7 +202,7 @@ async function HomepageData() {
     return {
       id: study.id,
       programCode: getProgramCode(study.programs),
-      researchType: "RESEARCH",
+      researchType: study.research_type?.trim() ?? "",
       yearLabel: study.school_year || String(study.year),
       title: study.title,
       authors,
@@ -241,13 +242,9 @@ async function HomepageData() {
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-20">
           {/* Left column: headline + search */}
           <div className="edu-fade-up min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-edu-gold">
-              The BISCAST Research Archive
-            </p>
-
-            <h1 className="mt-3 text-[2.25rem] font-extrabold leading-[1.05] tracking-tight text-edu-cream sm:mt-4 sm:text-5xl lg:text-6xl">
+            <h1 className="text-[2.25rem] font-extrabold leading-[1.05] tracking-tight text-edu-cream sm:text-5xl lg:text-6xl">
               Research that
-              <span className="font-editorial block text-[1.16em] font-normal italic leading-[0.98] tracking-normal text-edu-cream">
+              <span className="font-editorial block text-[1.16em] font-normal leading-[0.98] tracking-normal text-edu-cream">
                 moves education
               </span>
               <span className="relative inline-block pb-2 text-edu-gold">
@@ -269,7 +266,7 @@ async function HomepageData() {
               </span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#C8D8D8] sm:mt-6 sm:text-base">
+            <p className="mt-4 max-w-lg text-pretty text-sm leading-relaxed text-edu-cream-soft sm:mt-6 sm:text-base">
               Explore completed undergraduate research from the College of
               Education.
             </p>
@@ -288,11 +285,11 @@ async function HomepageData() {
                 type="text"
                 name="q"
                 placeholder="Search studies or authors..."
-                className="w-full min-w-0 bg-transparent px-2.5 py-2 text-base text-edu-teal placeholder:text-[#7D9194] focus:outline-none sm:px-3 sm:text-sm"
+                className="w-full min-w-0 bg-transparent px-2.5 py-2 text-base text-edu-teal placeholder:text-[#5E7478] focus:outline-none sm:px-3 sm:text-sm"
               />
               <button
                 type="submit"
-                className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-coral px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#BE4528] sm:px-5 sm:py-2.5 sm:text-sm"
+                className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-coral px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#9E3A22] sm:px-5 sm:py-2.5 sm:text-sm"
               >
                 <span>Search</span>
                 <ArrowRight
@@ -304,7 +301,7 @@ async function HomepageData() {
 
             {/* Dynamic global recent searches (falls back to Jump to programs) */}
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs sm:mt-5">
-              <span className="mr-1 font-medium text-[#A9C0C2]">
+              <span className="mr-1 font-medium text-edu-cream-soft">
                 {hasRecentSearches ? "Recent:" : "Jump to"}
               </span>
               {hasRecentSearches
@@ -382,13 +379,10 @@ async function HomepageData() {
       <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-16">
         {/* 3. Folder-Tab Cards */}
         <section className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
-            Start exploring
-          </p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
             Find the research you need.
           </h2>
-          <p className="mt-1.5 text-sm text-[#5E7478]">
+          <p className="mt-1.5 text-pretty text-sm text-[#5E7478]">
             Open a folder to browse by program, year, author, or area.
           </p>
 
@@ -445,10 +439,7 @@ async function HomepageData() {
         <section className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
-                Newly added
-              </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+              <h2 className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
                 Recently added studies
               </h2>
               <p className="mt-1 text-sm text-[#5E7478]">
@@ -480,7 +471,7 @@ async function HomepageData() {
                   <p className="mt-3 text-sm font-semibold text-edu-teal">
                     No published studies yet
                   </p>
-                  <p className="mx-auto mt-1 max-w-sm text-xs text-[#6B8083]">
+                  <p className="mx-auto mt-1 max-w-sm text-xs text-[#5E7478]">
                     Once a study is approved, it will show up here and at the
                     top of the page.
                   </p>
@@ -503,24 +494,17 @@ async function HomepageData() {
                         <span
                           className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg sm:mt-0 sm:h-11 sm:w-11 ${
                             isPeach
-                              ? "bg-edu-peach text-edu-coral"
+                              ? "bg-edu-peach text-[#9E3A22]"
                               : "bg-edu-mint text-edu-teal"
                           }`}
                         >
                           <FileText aria-hidden="true" className="h-5 w-5" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p
-                            className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
-                              isPeach ? "text-edu-coral" : "text-[#2D6E75]"
-                            }`}
-                          >
-                            Research
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 break-words text-sm font-bold leading-snug text-edu-teal group-hover:underline sm:truncate">
+                          <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-edu-teal group-hover:underline">
                             {study.title}
                           </p>
-                          <p className="mt-0.5 truncate text-xs text-[#6B8083]">
+                          <p className="mt-0.5 truncate text-xs text-[#5E7478]">
                             {authors} · {getProgramCode(study.programs)} ·{" "}
                             {study.year}
                           </p>
@@ -529,7 +513,7 @@ async function HomepageData() {
 
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-[#6B8083] transition-colors group-hover:text-edu-coral"
+                        className="h-4 w-4 shrink-0 text-[#5E7478] transition-colors group-hover:text-edu-coral"
                       />
                     </Link>
                   );
@@ -541,13 +525,10 @@ async function HomepageData() {
             <div className="min-w-0 space-y-4">
               <div className="flex h-full min-h-[240px] flex-col justify-between rounded-2xl bg-edu-teal p-6 text-edu-cream shadow-md sm:min-h-[280px] sm:p-7">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-gold">
-                    For students &amp; advisers
-                  </p>
-                  <h3 className="mt-2.5 text-xl font-extrabold leading-tight tracking-tight text-edu-cream sm:text-2xl">
+                  <h3 className="text-xl font-extrabold leading-tight tracking-tight text-edu-cream sm:text-2xl">
                     Have a finished study?
                   </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-[#C8D8D8]">
+                  <p className="mt-3 text-sm leading-relaxed text-edu-cream-soft">
                     Upload your PDF and study details so your adviser or admin
                     can review and publish it.
                   </p>
@@ -558,7 +539,7 @@ async function HomepageData() {
                     <p className="text-sm font-bold text-edu-cream">
                       PDF format
                     </p>
-                    <p className="text-xs text-[#A9C0C2]">
+                    <p className="text-xs text-edu-cream-soft">
                       Reviewed before publishing
                     </p>
                   </div>
@@ -604,10 +585,7 @@ async function HomepageData() {
 
         {/* 5. Explore the Research Areas (01–10 animated dark-teal flip) */}
         <section className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-edu-coral">
-            Research areas
-          </p>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
             Explore the research areas
           </h2>
           <p className="mt-1.5 text-sm text-[#5E7478]">
@@ -629,16 +607,16 @@ async function HomepageData() {
                       {numLabel}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-edu-teal transition-colors group-hover:text-edu-cream sm:truncate">
+                      <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-edu-teal transition-colors group-hover:text-edu-cream">
                         {area.name}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7A8F92] transition-colors group-hover:text-[#B5CCCE]">
+                      <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5E7478] transition-colors group-hover:text-edu-cream-soft">
                         {getAreaShortLabel(area.slug, area.sort_order)}
                       </p>
                     </div>
                   </div>
 
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-edu-mint text-edu-teal transition-colors group-hover:bg-edu-gold group-hover:text-edu-teal">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-edu-mint text-edu-teal transition-colors group-hover:bg-edu-gold group-hover:text-edu-teal sm:h-8 sm:w-8">
                     <ArrowUpRight
                       aria-hidden="true"
                       className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

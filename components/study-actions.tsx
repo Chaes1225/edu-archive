@@ -8,7 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 
 type StudyActionsProps = {
   studyId: string;
-  filePath: string | null;
+  filePath: string | null; // only sent to the browser for signed-in users
+  hasFile: boolean; // shows the right button for guests without a path
   userId: string | null; // null means logged-out guest
   initialSaved: boolean; // whether this study is already in bookmarks
 };
@@ -16,6 +17,7 @@ type StudyActionsProps = {
 export function StudyActions({
   studyId,
   filePath,
+  hasFile,
   userId,
   initialSaved,
 }: StudyActionsProps) {
@@ -28,7 +30,6 @@ export function StudyActions({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const loginHref = `/auth/login?next=${encodeURIComponent(`/studies/${studyId}`)}`;
-  const hasFile = Boolean(filePath && filePath.trim().length > 0);
 
   // 1. Generate a temporary 5-minute signed link to the private PDF bucket
   async function handleReadFullText() {
@@ -106,7 +107,7 @@ export function StudyActions({
         <button
           type="button"
           disabled
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#E6E1D6] bg-edu-cream-soft px-4 py-3 text-sm font-semibold text-[#6B8083]"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#E6E1D6] bg-edu-cream-soft px-4 py-3 text-sm font-semibold text-[#5E7478]"
         >
           <FileX aria-hidden="true" className="h-4 w-4" />
           <span>PDF unavailable</span>
@@ -116,7 +117,7 @@ export function StudyActions({
           type="button"
           onClick={handleReadFullText}
           disabled={openingPdf}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-edu-coral px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#BE4528] disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-edu-coral px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3A22] disabled:opacity-60"
         >
           {openingPdf ? (
             <>
@@ -133,7 +134,7 @@ export function StudyActions({
       ) : (
         <Link
           href={loginHref}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-edu-coral px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#BE4528]"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-edu-coral px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#9E3A22]"
         >
           <Lock aria-hidden="true" className="h-4 w-4" />
           <span>Sign in to read full text</span>
@@ -195,7 +196,7 @@ export function StudyActions({
 
       {/* Guest lock notice */}
       {!userId && hasFile && (
-        <p className="pt-0.5 text-center text-xs text-[#6B8083]">
+        <p className="pt-0.5 text-center text-xs text-[#5E7478]">
           Full-text PDFs and bookmarks are available to signed-in members.
         </p>
       )}

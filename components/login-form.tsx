@@ -93,7 +93,7 @@ export function LoginForm({
       </div>
 
       {hint && (
-        <div className="mb-5 rounded-xl border border-[#CBE0DC] bg-edu-mint px-4 py-3 text-xs font-semibold text-edu-teal">
+        <div className="mb-5 rounded-xl bg-edu-mint px-4 py-3 text-xs font-semibold text-edu-teal">
           {hint}
         </div>
       )}
