@@ -49,7 +49,7 @@ type StudyUploadFormProps = {
   study?: EditableStudy;
 };
 
-const MAX_PDF_BYTES = 20 * 1024 * 1024; // 20 MB form limit
+const MAX_PDF_BYTES = 20 * 1024 * 1024; // 20 MB bucket limit in Supabase
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
