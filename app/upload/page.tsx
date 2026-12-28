@@ -15,6 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StudyUploadForm } from "@/components/study-upload-form";
+import { StudentStudyActions } from "@/components/student-study-actions";
 
 export const metadata: Metadata = {
   title: "Submit a Study — EDU Archive",
@@ -35,6 +36,8 @@ type SubmittedStudy = {
   school_year: string | null;
   year: number;
   status: string | null;
+  rejection_reason: string | null;
+  file_path: string | null;
   created_at: string | null;
   programs: ProgramRelation;
   areas: AreaRelation;
@@ -182,7 +185,7 @@ async function UploadContent() {
     supabase
       .from("studies")
       .select(
-        "id, title, school_year, year, status, created_at, programs(code), areas(sort_order, name)",
+        "id, title, school_year, year, status, rejection_reason, file_path, created_at, programs(code), areas(sort_order, name)",
       )
       .eq("uploaded_by", user.id)
       .order("created_at", { ascending: false }),
@@ -276,8 +279,10 @@ async function UploadContent() {
           ) : (
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {submittedList.map((study) => {
-                const isPublished =
-                  (study.status ?? "").toLowerCase() === "published";
+                const normalizedStatus = (study.status ?? "").toLowerCase();
+                const isPublished = normalizedStatus === "published";
+                const isRejected = normalizedStatus === "rejected";
+                const isPending = normalizedStatus === "pending";
                 const areaLabel = getAreaLabel(study.areas);
                 const submittedDate = formatDate(study.created_at);
 
@@ -302,6 +307,27 @@ async function UploadContent() {
                       {study.school_year || study.year}
                       {submittedDate ? ` · Sent ${submittedDate}` : ""}
                     </p>
+
+                    {isRejected && (
+                      <div className="mt-3 rounded-lg border border-[#EBC6B5] bg-[#FDF4EF] px-3 py-2.5">
+                        <p className="text-[11px] font-bold text-edu-coral">
+                          Why it was rejected
+                        </p>
+                        <p className="mt-0.5 whitespace-pre-line text-[11px] leading-relaxed text-edu-teal sm:text-xs">
+                          {study.rejection_reason?.trim() ||
+                            "The reviewer did not write a reason. Ask your adviser or admin for details."}
+                        </p>
+                      </div>
+                    )}
+
+                    {isPending && (
+                      <StudentStudyActions
+                        studyId={study.id}
+                        studyTitle={study.title || "Untitled study"}
+                        userId={user.id}
+                        filePath={study.file_path}
+                      />
+                    )}
 
                     {isPublished && (
                       <Link

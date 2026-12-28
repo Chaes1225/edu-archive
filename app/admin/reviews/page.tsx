@@ -47,6 +47,7 @@ type StudyQueueRow = {
   file_size_bytes: number | null;
   uploaded_by: string | null;
   status: string | null;
+  rejection_reason: string | null;
   reviewed_at: string | null;
   created_at: string | null;
   programs: ProgramRelation;
@@ -200,7 +201,7 @@ async function AdminContent({
   let listQuery = supabase
     .from("studies")
     .select(
-      "id, title, abstract, authors, adviser, keywords, school_year, year, file_path, file_name, file_size_bytes, uploaded_by, status, reviewed_at, created_at, programs(code), areas(sort_order, name)",
+      "id, title, abstract, authors, adviser, keywords, school_year, year, file_path, file_name, file_size_bytes, uploaded_by, status, rejection_reason, reviewed_at, created_at, programs(code), areas(sort_order, name)",
     );
 
   if (activeTab !== "all") {
@@ -384,6 +385,8 @@ async function AdminContent({
               const sizeLabel = formatFileSize(study.file_size_bytes);
               const isPublished =
                 (study.status ?? "").toLowerCase() === "published";
+              const isRejected =
+                (study.status ?? "").toLowerCase() === "rejected";
               const uploader = study.uploaded_by
                 ? uploaderById.get(study.uploaded_by)
                 : undefined;
@@ -473,6 +476,16 @@ async function AdminContent({
                         </div>
                       )}
                     </details>
+                  )}
+
+                  {isRejected && (
+                    <div className="rounded-xl border border-[#EBC6B5] bg-[#FDF4EF] px-4 py-3 text-xs text-edu-teal">
+                      <p className="font-bold">Reason sent to the student</p>
+                      <p className="mt-1 whitespace-pre-line text-[#4D6468]">
+                        {study.rejection_reason?.trim() ||
+                          "No reason was written."}
+                      </p>
+                    </div>
                   )}
 
                   {/* Preview, Approve, Reject, Move back to pending */}

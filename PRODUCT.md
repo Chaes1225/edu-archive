@@ -28,8 +28,8 @@ A local archive for one college, not a general paper library. Every record is ti
 
 ## Operating Context
 
-- **Submit:** create an account, sign in, open `/upload`, add the study details (title, abstract, authors, adviser, keywords, school year, program, research area) and the PDF file. The study starts as `pending`.
-- **Review:** faculty and admin accounts open `/admin/reviews` and approve or reject each study. They can also edit the abstract shown on the page. This edits only the archive record, not the PDF or manuscript. Tabs: pending, published, rejected, all. A reviewer can preview the PDF.
+- **Submit:** create an account, sign in, open `/upload`, add the study details (title, abstract, authors, adviser, keywords, school year, program, research area) and the PDF file. The study starts as `pending`. While it is pending, the student can edit it at `/upload/[id]/edit` (details and PDF) or delete it.
+- **Review:** faculty and admin accounts open `/admin/reviews` and approve or reject each study. Rejecting needs a short reason, stored in `studies.rejection_reason`; the student sees it on `/upload`. They can also edit the abstract shown on the page. This edits only the archive record, not the PDF or manuscript. Tabs: pending, published, rejected, all. A reviewer can preview the PDF.
 - **Use the archive:** `/browse` searches and filters published studies by program, school year, author, and research area. A study record at `/studies/[id]` shows the abstract, metadata, related studies, and a citation box. Signed-in users can bookmark studies and open the PDF through a short-lived (5 minute) signed link.
 - **Admin:** `/admin` gives an overview. `/admin/users` lists all accounts and lets an admin change a role. An admin cannot change their own role.
 - **Roles:** `student` (default), `faculty`, `admin`. Stored in `public.profiles.role`.
@@ -41,14 +41,14 @@ A local archive for one college, not a general paper library. Every record is ti
 - Routes: `/`, `/browse`, `/research-areas`, `/studies/[id]`, `/upload`, `/bookmarks`, `/about`, `/auth/*` (login, sign-up, forgot password, update password, error), `/admin`, `/admin/reviews`, `/admin/users`, `/protected`.
 - Only `published` studies show in public search and browse.
 - Known open gaps, not yet built:
-  - Students cannot edit or delete their own submissions, and they cannot see why a study was rejected.
+  - Rejection reasons and student edit/delete of pending studies need the SQL in `supabase/migrations/20261228120000_submission_review_controls.sql` (adds `studies.rejection_reason` and the owner update/delete policies). Run it in Supabase before deploying this code.
   - Admin role changes on other accounts need a Supabase RLS policy that allows it. A failed save shows "Could not change this role. Please try again."
   - `lib/supabase/proxy.ts` still redirects guests away from the old `/login` path.
   - The About page copy is out of date in places.
   - A test search ("bea") is left in `recent_searches`.
   - Leftover Supabase starter files are still in the repo.
   - Row level security, storage rules, email setup, and deployment have not been checked.
-- Undecided: the exact privacy and accessibility wording on the About page; whether students should get self-service edit and delete.
+- Undecided: the exact privacy and accessibility wording on the About page.
 
 ## Brand Commitments
 

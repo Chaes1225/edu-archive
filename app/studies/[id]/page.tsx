@@ -14,6 +14,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getPublishedStudyTitle } from "@/lib/study-title";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StudyActions } from "@/components/study-actions";
@@ -28,21 +29,9 @@ export async function generateMetadata({
   const { id } = await params;
   const studyId = id.trim();
 
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("studies")
-      .select("title")
-      .eq("id", studyId)
-      .eq("status", "published")
-      .maybeSingle();
-
-    const title = data?.title?.trim();
-    if (title) {
-      return { title: `${title} — EDU Archive` };
-    }
-  } catch {
-    // Use the generic title below if the lookup fails.
+  const title = await getPublishedStudyTitle(studyId);
+  if (title) {
+    return { title: `${title} — EDU Archive` };
   }
 
   return {

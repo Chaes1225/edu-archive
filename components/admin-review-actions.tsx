@@ -36,6 +36,7 @@ export function AdminReviewActions({
 
   const [busyAction, setBusyAction] = useState<BusyAction>(null);
   const [confirmingReject, setConfirmingReject] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
   const [readyPdfUrl, setReadyPdfUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -69,6 +70,7 @@ export function AdminReviewActions({
   async function handleUpdateStatus(
     nextStatus: "published" | "rejected" | "pending",
     actionKey: BusyAction,
+    reason?: string,
   ) {
     setBusyAction(actionKey);
     setErrorMessage(null);
@@ -80,6 +82,8 @@ export function AdminReviewActions({
         status: nextStatus,
         reviewed_by: reviewerId,
         reviewed_at: new Date().toISOString(),
+        rejection_reason:
+          nextStatus === "rejected" ? (reason ?? "").trim() || null : null,
       })
       .eq("id", studyId);
 
@@ -93,8 +97,19 @@ export function AdminReviewActions({
     }
 
     setConfirmingReject(false);
+    setRejectReason("");
     // Supabase trigger trg_notify_on_study_review sends the notification automatically
     router.refresh();
+  }
+
+  function handleConfirmReject() {
+    if (!rejectReason.trim()) {
+      setErrorMessage(
+        "Please write a short reason so the student knows what to fix.",
+      );
+      return;
+    }
+    void handleUpdateStatus("rejected", "reject", rejectReason);
   }
 
   const isBusy = busyAction !== null;
@@ -191,14 +206,32 @@ export function AdminReviewActions({
       </div>
 
       {confirmingReject && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EBC6B5] bg-[#FDF4EF] px-4 py-3">
-          <p className="text-xs font-semibold text-edu-teal">
-            Mark this study as rejected and notify the uploader?
-          </p>
-          <div className="flex items-center gap-2">
+        <div className="space-y-3 rounded-xl border border-[#EBC6B5] bg-[#FDF4EF] px-4 py-3">
+          <div>
+            <label
+              htmlFor={`reject-reason-${studyId}`}
+              className="block text-xs font-bold text-edu-teal"
+            >
+              Reason for rejecting this study
+            </label>
+            <p className="mt-0.5 text-[11px] text-[#5E7478]">
+              The student will see this. Say what needs to be fixed.
+            </p>
+            <textarea
+              id={`reject-reason-${studyId}`}
+              rows={2}
+              maxLength={500}
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Example: The PDF is missing the abstract page."
+              disabled={isBusy}
+              className="mt-2 w-full rounded-lg border border-[#E0DBD0] bg-white px-3 py-2 text-xs text-edu-teal placeholder:text-[#7D9194] focus:border-edu-teal focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => void handleUpdateStatus("rejected", "reject")}
+              onClick={handleConfirmReject}
               disabled={isBusy}
               className="inline-flex h-8 items-center gap-1.5 rounded-full bg-edu-coral px-4 text-xs font-bold text-white transition-colors hover:bg-[#BE4528] disabled:opacity-60"
             >
@@ -214,7 +247,11 @@ export function AdminReviewActions({
             </button>
             <button
               type="button"
-              onClick={() => setConfirmingReject(false)}
+              onClick={() => {
+                setConfirmingReject(false);
+                setRejectReason("");
+                setErrorMessage(null);
+              }}
               disabled={isBusy}
               className="inline-flex h-8 items-center rounded-full border border-[#E0DBD0] bg-white px-4 text-xs font-semibold text-[#5E7478] transition-colors hover:border-edu-teal hover:text-edu-teal disabled:opacity-60"
             >

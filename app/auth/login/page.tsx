@@ -59,11 +59,12 @@ async function LoginContent({
     redirect(safeNext);
   }
 
-  const panel = await getAuthPanelData();
+  // Start loading the archive numbers without blocking the sign-in form.
+  const panel = getAuthPanelData();
   const nextHint = getNextHint(safeNext);
 
   return (
-    <AuthShell data={panel}>
+    <AuthShell panel={panel}>
       <LoginForm nextPath={safeNext} hint={nextHint} />
     </AuthShell>
   );
@@ -71,7 +72,7 @@ async function LoginContent({
 
 function AuthSkeleton() {
   return (
-    <AuthShell data={null}>
+    <AuthShell>
       <div className="h-[500px] animate-pulse rounded-2xl bg-white shadow-[0_20px_50px_-24px_rgba(7,59,66,0.38)]" />
     </AuthShell>
   );

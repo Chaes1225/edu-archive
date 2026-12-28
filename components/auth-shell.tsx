@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Archive, ArrowLeft, ArrowUpRight, BookOpen } from "lucide-react";
@@ -6,17 +6,81 @@ import type { AuthPanelData } from "@/lib/auth-panel";
 import readingPhoto from "@/public/images/auth-reading.jpg";
 
 type AuthShellProps = {
-  data: AuthPanelData | null;
+  panel?: Promise<AuthPanelData> | null;
   children: ReactNode;
 };
 
-export function AuthShell({ data, children }: AuthShellProps) {
+async function MobileLatestStudy({
+  panel,
+}: {
+  panel: Promise<AuthPanelData>;
+}) {
+  const data = await panel;
+  if (!data.latestStudy) return null;
+
+  return (
+    <Link
+      href={`/studies/${data.latestStudy.id}`}
+      className="edu-fade-up group mt-4 flex max-w-[430px] items-center gap-3 rounded-2xl border border-white/20 bg-white/[0.12] p-2.5 pr-3 text-edu-cream backdrop-blur-md transition-colors hover:bg-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-gold"
+      style={{ animationDelay: "560ms" }}
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-edu-gold text-edu-teal">
+        <BookOpen aria-hidden="true" className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-edu-gold">
+          Latest study · {data.latestStudy.programCode}{" "}
+          {data.latestStudy.yearLabel}
+        </span>
+        <span className="mt-0.5 block truncate text-[13px] font-semibold leading-snug">
+          {data.latestStudy.title}
+        </span>
+      </span>
+      <ArrowUpRight
+        aria-hidden="true"
+        className="h-4 w-4 shrink-0 text-edu-cream transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+      />
+    </Link>
+  );
+}
+
+async function ArchiveStats({
+  panel,
+}: {
+  panel: Promise<AuthPanelData> | null;
+}) {
+  if (!panel) {
+    return (
+      <p className="mt-2 text-xs font-semibold text-[#5E7478]">
+        Undergraduate research from the College of Education, in one place.
+      </p>
+    );
+  }
+
+  const data = await panel;
   const stats = [
-    { label: "Published studies", value: data?.publishedCount ?? null },
-    { label: "Research areas", value: data?.areaCount ?? null },
-    { label: "Programs", value: data?.programCount ?? null },
+    { label: "Published studies", value: data.publishedCount },
+    { label: "Research areas", value: data.areaCount },
+    { label: "Programs", value: data.programCount },
   ];
 
+  return (
+    <dl className="mt-3 grid grid-cols-3 gap-3">
+      {stats.map((stat) => (
+        <div key={stat.label}>
+          <dd className="font-editorial text-2xl leading-none text-edu-teal">
+            {stat.value}
+          </dd>
+          <dt className="mt-1 text-[11px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#5E7478]">
+            {stat.label}
+          </dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function AuthShell({ panel = null, children }: AuthShellProps) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-edu-cream via-[#F7F0E3] to-[#F2E3BE] text-edu-teal">
       {/* ---------- Mobile: photo hero + rising form sheet ---------- */}
@@ -89,29 +153,10 @@ export function AuthShell({ data, children }: AuthShellProps) {
               </span>
             </h1>
 
-            {data?.latestStudy && (
-              <Link
-                href={`/studies/${data.latestStudy.id}`}
-                className="edu-fade-up group mt-4 flex max-w-[430px] items-center gap-3 rounded-2xl border border-white/20 bg-white/[0.12] p-2.5 pr-3 text-edu-cream backdrop-blur-md transition-colors hover:bg-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-gold"
-                style={{ animationDelay: "560ms" }}
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-edu-gold text-edu-teal">
-                  <BookOpen aria-hidden="true" className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-bold uppercase tracking-[0.12em] text-edu-gold">
-                    Latest study · {data.latestStudy.programCode}{" "}
-                    {data.latestStudy.yearLabel}
-                  </span>
-                  <span className="mt-0.5 block truncate text-[13px] font-semibold leading-snug">
-                    {data.latestStudy.title}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-edu-cream transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </Link>
+            {panel && (
+              <Suspense fallback={null}>
+                <MobileLatestStudy panel={panel} />
+              </Suspense>
             )}
           </div>
         </section>
@@ -168,7 +213,6 @@ export function AuthShell({ data, children }: AuthShellProps) {
             src={readingPhoto}
             alt="A student in school uniform reading a book and writing notes beside a laptop in the library"
             fill
-            priority
             placeholder="blur"
             sizes="(min-width: 1024px) 52vw, 100vw"
             className="edu-kenburns object-cover object-center"
@@ -197,25 +241,20 @@ export function AuthShell({ data, children }: AuthShellProps) {
               <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />
               <span>In the archive</span>
             </div>
-            {data ? (
-              <dl className="mt-3 grid grid-cols-3 gap-3">
-                {stats.map((stat) => (
-                  <div key={stat.label}>
-                    <dd className="font-editorial text-2xl leading-none text-edu-teal">
-                      {stat.value ?? 0}
-                    </dd>
-                    <dt className="mt-1 text-[11px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#5E7478]">
-                      {stat.label}
-                    </dt>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="mt-2 text-xs font-semibold text-[#5E7478]">
-                Undergraduate research from the College of Education, in one
-                place.
-              </p>
-            )}
+            <Suspense
+              fallback={
+                <div className="mt-3 grid grid-cols-3 gap-3" aria-hidden="true">
+                  {[0, 1, 2].map((item) => (
+                    <div key={item}>
+                      <div className="h-6 w-10 animate-pulse rounded bg-edu-cream-soft" />
+                      <div className="mt-2 h-3 w-16 animate-pulse rounded bg-edu-cream-soft" />
+                    </div>
+                  ))}
+                </div>
+              }
+            >
+              <ArchiveStats panel={panel} />
+            </Suspense>
           </div>
         </div>
       </div>
