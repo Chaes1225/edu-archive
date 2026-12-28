@@ -15,7 +15,7 @@ const LEGAL_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="bg-edu-teal-dark text-edu-cream">
+    <footer className="bg-edu-teal-dark pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-edu-cream md:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
           {/* Left: Brand lockup */}

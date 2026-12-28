@@ -239,10 +239,10 @@ async function HomepageData() {
     <>
       {/* 1. V4 Deep Forest Teal Hero */}
       <section className="w-full overflow-x-clip bg-edu-teal text-edu-cream">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-10 sm:gap-12 sm:px-6 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-20">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-7 px-4 py-7 sm:gap-12 sm:px-6 sm:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 lg:py-20">
           {/* Left column: headline + search */}
           <div className="edu-fade-up min-w-0">
-            <h1 className="text-[2.25rem] font-extrabold leading-[1.05] tracking-tight text-edu-cream sm:text-5xl lg:text-6xl">
+            <h1 className="text-[2rem] font-extrabold leading-[1.05] tracking-tight text-edu-cream sm:text-5xl lg:text-6xl">
               Research that
               <span className="font-editorial block text-[1.16em] font-normal leading-[0.98] tracking-normal text-edu-cream">
                 moves education
@@ -289,7 +289,7 @@ async function HomepageData() {
               />
               <button
                 type="submit"
-                className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-coral px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#9E3A22] sm:px-5 sm:py-2.5 sm:text-sm"
+                className="edu-press group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-coral px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#9E3A22] sm:px-5 sm:text-sm"
               >
                 <span>Search</span>
                 <ArrowRight
@@ -300,8 +300,8 @@ async function HomepageData() {
             </form>
 
             {/* Dynamic global recent searches (falls back to Jump to programs) */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs sm:mt-5">
-              <span className="mr-1 font-medium text-edu-cream-soft">
+            <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 text-xs [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-5 sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden">
+              <span className="mr-1 shrink-0 font-medium text-edu-cream-soft">
                 {hasRecentSearches ? "Recent:" : "Jump to"}
               </span>
               {hasRecentSearches
@@ -309,7 +309,7 @@ async function HomepageData() {
                     <Link
                       key={term.toLowerCase()}
                       href={`/browse?q=${encodeURIComponent(term)}`}
-                      className="rounded-md border border-[#2A5C63] bg-[#0B464E] px-2.5 py-1 font-semibold text-edu-cream transition-colors hover:border-edu-gold hover:text-edu-gold sm:px-3"
+                      className="edu-press shrink-0 rounded-md border border-[#2A5C63] bg-[#0B464E] px-3 py-1.5 font-semibold text-edu-cream hover:border-edu-gold hover:text-edu-gold"
                     >
                       {term}
                     </Link>
@@ -318,7 +318,7 @@ async function HomepageData() {
                     <Link
                       key={program.id}
                       href={`/browse?program=${encodeURIComponent(program.code)}`}
-                      className="rounded-md border border-[#2A5C63] bg-[#0B464E] px-2.5 py-1 font-semibold uppercase tracking-wide text-edu-cream transition-colors hover:border-edu-gold hover:text-edu-gold sm:px-3"
+                      className="edu-press shrink-0 rounded-md border border-[#2A5C63] bg-[#0B464E] px-3 py-1.5 font-semibold uppercase tracking-wide text-edu-cream hover:border-edu-gold hover:text-edu-gold"
                     >
                       {program.code}
                     </Link>
@@ -335,17 +335,17 @@ async function HomepageData() {
 
       {/* 2. Stats Bar */}
       <section className="w-full border-b border-[#E6E1D6] bg-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-5 gap-y-6 px-4 py-7 sm:gap-x-6 sm:px-6 sm:py-8 md:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-4 px-4 py-5 sm:gap-x-6 sm:px-6 sm:py-8 md:grid-cols-4">
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {totalStudies}
             </p>
-            <p className="mt-1 text-xs text-[#5E7478]">
+            <p className="mt-1 text-[11px] leading-snug text-[#5E7478] sm:text-xs">
               {totalStudies === 1 ? "Published study" : "Published studies"}
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {programList.length}
             </p>
             <p className="mt-1 text-xs text-[#5E7478]">
@@ -355,7 +355,7 @@ async function HomepageData() {
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {yearsCovered}
             </p>
             <p className="mt-1 text-xs text-[#5E7478]">
@@ -363,7 +363,7 @@ async function HomepageData() {
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-2xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
+            <p className="text-xl font-extrabold tabular-nums tracking-tight text-edu-teal sm:text-4xl">
               {uniqueAuthors.size}
             </p>
             <p className="mt-1 text-xs text-[#5E7478]">
@@ -376,7 +376,7 @@ async function HomepageData() {
       </section>
 
       {/* Main Warm Cream Canvas */}
-      <div className="mx-auto w-full max-w-6xl space-y-14 px-4 py-10 sm:space-y-20 sm:px-6 sm:py-16">
+      <div className="mx-auto w-full max-w-6xl space-y-11 px-4 py-8 sm:space-y-20 sm:px-6 sm:py-16">
         {/* 3. Folder-Tab Cards */}
         <section className="min-w-0">
           <h2 className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
@@ -386,7 +386,7 @@ async function HomepageData() {
             Open a folder to browse by program, year, author, or area.
           </p>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-5 lg:grid-cols-4">
             {FOLDER_CARDS.map((card) => {
               const Icon = card.icon;
               return (
@@ -398,29 +398,35 @@ async function HomepageData() {
                   {/* Folder top-left tab */}
                   <span
                     aria-hidden="true"
-                    className={`h-3 w-20 rounded-t-lg ${card.tab}`}
+                    className={`h-2.5 w-14 rounded-t-lg sm:h-3 sm:w-20 ${card.tab}`}
                   />
                   {/* Folder body */}
                   <div
-                    className={`flex flex-1 flex-col justify-between rounded-b-2xl rounded-tr-2xl border p-5 shadow-sm sm:p-6 ${card.surface}`}
+                    className={`flex flex-1 flex-col justify-between rounded-b-2xl rounded-tr-2xl border p-4 shadow-sm sm:p-6 ${card.surface}`}
                   >
                     <div>
                       <Icon
                         aria-hidden="true"
-                        className={`h-6 w-6 ${card.iconBox}`}
+                        className={`h-5 w-5 sm:h-6 sm:w-6 ${card.iconBox}`}
                       />
-                      <h3 className="mt-4 text-lg font-bold tracking-tight sm:mt-5">
-                        {card.title}
-                      </h3>
+                      <div className="mt-3 flex items-start justify-between gap-2 sm:mt-5">
+                        <h3 className="text-[15px] font-bold leading-tight tracking-tight sm:text-lg">
+                          {card.title}
+                        </h3>
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 sm:hidden"
+                        />
+                      </div>
                       <p
-                        className={`mt-1.5 text-xs leading-relaxed sm:mt-2 ${card.descText}`}
+                        className={`mt-1.5 line-clamp-2 text-[11px] leading-snug sm:mt-2 sm:line-clamp-none sm:text-xs sm:leading-relaxed ${card.descText}`}
                       >
                         {card.description}
                       </p>
                     </div>
 
                     <div
-                      className={`mt-6 flex items-center justify-between border-t pt-3.5 text-xs font-bold sm:mt-8 ${card.divider} ${card.ctaText}`}
+                      className={`mt-8 hidden items-center justify-between border-t pt-3.5 text-xs font-bold sm:flex ${card.divider} ${card.ctaText}`}
                     >
                       <span>{card.cta}</span>
                       <ArrowRight
@@ -437,7 +443,7 @@ async function HomepageData() {
 
         {/* 4. Recently Added Studies + Submit a Study Card */}
         <section className="min-w-0">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
             <div className="min-w-0">
               <h2 className="text-2xl font-extrabold tracking-tight text-edu-teal sm:text-3xl">
                 Recently added studies
@@ -449,7 +455,7 @@ async function HomepageData() {
 
             <Link
               href="/browse?sort=newest"
-              className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-teal px-4 py-2 text-xs font-semibold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark"
+              className="edu-press group inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-edu-teal px-4 py-2.5 text-xs font-semibold text-edu-cream shadow-sm hover:bg-edu-teal-dark sm:w-auto sm:py-2"
             >
               <span>View all studies</span>
               <ArrowRight
@@ -459,7 +465,7 @@ async function HomepageData() {
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:mt-6 sm:gap-6 lg:grid-cols-3">
             {/* Left: 5 study rows */}
             <div className="min-w-0 space-y-3 lg:col-span-2">
               {recentList.length === 0 ? (
@@ -523,7 +529,7 @@ async function HomepageData() {
 
             {/* Right: Submit a study card */}
             <div className="min-w-0 space-y-4">
-              <div className="flex h-full min-h-[240px] flex-col justify-between rounded-2xl bg-edu-teal p-6 text-edu-cream shadow-md sm:min-h-[280px] sm:p-7">
+              <div className="flex h-full min-h-0 flex-col justify-between rounded-2xl bg-edu-teal p-5 text-edu-cream shadow-md sm:min-h-[280px] sm:p-7">
                 <div>
                   <h3 className="text-xl font-extrabold leading-tight tracking-tight text-edu-cream sm:text-2xl">
                     Have a finished study?
@@ -534,7 +540,7 @@ async function HomepageData() {
                   </p>
                 </div>
 
-                <div className="mt-7 flex flex-wrap items-end justify-between gap-4 border-t border-white/15 pt-5 sm:mt-8">
+                <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-white/15 pt-5 sm:mt-8">
                   <div>
                     <p className="text-sm font-bold text-edu-cream">
                       PDF format
@@ -545,7 +551,7 @@ async function HomepageData() {
                   </div>
                   <Link
                     href="/upload"
-                    className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-edu-gold px-4 py-2 text-xs font-bold text-edu-teal transition-colors hover:bg-[#F3CB72]"
+                    className="edu-press group inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-edu-gold px-4 py-2.5 text-xs font-bold text-edu-teal hover:bg-[#F3CB72] sm:w-auto sm:py-2"
                   >
                     <span>Submit a study</span>
                     <ArrowRight
@@ -593,30 +599,30 @@ async function HomepageData() {
           </p>
 
           {/* grid-flow-col + grid-rows-5 places 01–05 on left, 06–10 on right on desktop */}
-          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-flow-col md:grid-rows-5 md:gap-x-5 md:gap-y-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 md:grid-flow-col md:grid-rows-5 md:gap-x-5 md:gap-y-3">
             {areaList.map((area) => {
               const numLabel = String(area.sort_order).padStart(2, "0");
               return (
                 <Link
                   key={area.id}
                   href={`/areas/${area.slug}`}
-                  className="edu-area-row group flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#E6E1D6] bg-[#FBF9F4] px-4 py-3.5 hover:border-edu-teal hover:bg-edu-teal sm:gap-4 sm:px-5 sm:py-4"
+                  className="edu-area-row group flex min-w-0 flex-col justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-[#FBF9F4] p-4 hover:border-edu-teal hover:bg-edu-teal md:flex-row md:items-center md:gap-4 md:rounded-xl md:px-5 md:py-4"
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                    <span className="w-7 shrink-0 text-base font-extrabold tabular-nums text-edu-coral transition-colors group-hover:text-edu-gold">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:flex-row md:items-center md:gap-4">
+                    <span className="w-7 shrink-0 text-sm font-extrabold tabular-nums text-edu-coral transition-colors group-hover:text-edu-gold md:text-base">
                       {numLabel}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-2 break-words text-sm font-bold leading-snug text-edu-teal transition-colors group-hover:text-edu-cream">
                         {area.name}
                       </p>
-                      <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5E7478] transition-colors group-hover:text-edu-cream-soft">
+                      <p className="mt-0.5 hidden truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#5E7478] transition-colors group-hover:text-edu-cream-soft md:block">
                         {getAreaShortLabel(area.slug, area.sort_order)}
                       </p>
                     </div>
                   </div>
 
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-edu-mint text-edu-teal transition-colors group-hover:bg-edu-gold group-hover:text-edu-teal sm:h-8 sm:w-8">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center self-end rounded-full bg-edu-mint text-edu-teal transition-colors group-hover:bg-edu-gold group-hover:text-edu-teal md:self-auto">
                     <ArrowUpRight
                       aria-hidden="true"
                       className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

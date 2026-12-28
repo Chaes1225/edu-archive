@@ -40,6 +40,7 @@ The project's V4 brand tokens (teal, cream, coral, DM Sans, Instrument Serif) ar
 
 - The Impeccable folders `.agents/`, `.codex/`, `.cursor/`, `.opencode/` are local tools only. They are listed in `.gitignore` and are not in Git. Do not commit them.
 - `AGENTS.md` and `PRODUCT.md` are tracked in Git. Read both before UI work.
-- Auth pages (`/auth/login`, `/auth/sign-up`) use a split shell with a flat teal panel, one elevation on the card, 16px card corners, and cards that start at the same height on both pages.
+- Auth pages (`/auth/login`, `/auth/sign-up`) use a full-bleed cream-gold split shell on desktop: form on the left, rounded photo panel with a floating tagline and stats card on the right. On mobile and tablet (`< lg`), the shell is a photo hero (slow zoom, staggered headline, latest-study card), then a rising cream sheet that holds the form (`components/auth-shell.tsx`, motion classes in `app/globals.css`, form card flattens via `.auth-mobile-flat`).
+- Mobile (`< 768px`) has its own layout: compact single-row header, no top nav row, and a fixed bottom tab bar (`components/mobile-tab-bar.tsx`). Home uses a swipeable hero card rail, 2x2 folder tiles, and 2x2 area tiles. Browse uses a filter bottom sheet (`components/browse-filters.tsx`). Desktop keeps the top nav and wider layouts.
 - Admin pages are split into `/admin`, `/admin/reviews`, and `/admin/users`.
 - Known open items are listed under "Capabilities and Constraints" in `PRODUCT.md`.

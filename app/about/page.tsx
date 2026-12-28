@@ -202,7 +202,7 @@ export default function AboutPage() {
       <main className="flex-1">
         {/* V4 Soft Mint Header Banner */}
         <section className="border-b border-[#CBE0DC] bg-edu-mint text-edu-teal">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-14">
+          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14">
             <nav aria-label="Breadcrumb" className="text-xs text-[#4D6468]">
               <Link
                 href="/"
@@ -216,7 +216,7 @@ export default function AboutPage() {
               <span aria-current="page">About</span>
             </nav>
 
-            <h1 className="max-w-3xl text-balance text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="max-w-3xl text-balance text-[1.75rem] font-extrabold tracking-tight sm:text-4xl">
               Preserving College of Education undergraduate research
             </h1>
             <p className="mt-3 max-w-xl text-pretty text-sm leading-relaxed text-[#4D6468] sm:text-base">
@@ -229,13 +229,13 @@ export default function AboutPage() {
             {/* In-page anchor navigation */}
             <nav
               aria-label="About page sections"
-              className="mt-7 flex flex-wrap gap-2"
+              className="mt-5 flex flex-nowrap gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-7 sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
             >
               {QUICK_JUMP_LINKS.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
-                  className="inline-flex items-center rounded-full border border-[#B7D3CE] bg-white px-4 py-2 text-xs font-bold text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-[#B7D3CE] bg-white px-4 py-2 text-xs font-bold text-edu-teal transition-colors hover:border-edu-teal hover:bg-edu-teal hover:text-edu-cream"
                 >
                   {item.label}
                 </a>
@@ -245,7 +245,7 @@ export default function AboutPage() {
         </section>
 
         {/* Main Warm Cream Content */}
-        <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-14">
           {/* Live Snapshot & Programs */}
           <Suspense fallback={<AboutStatsSkeleton />}>
             <AboutDynamicOverview />

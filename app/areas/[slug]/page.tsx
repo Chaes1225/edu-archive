@@ -206,7 +206,7 @@ async function AreaContent({
             : "border-[#CBE0DC] bg-edu-mint text-edu-teal"
         }`}
       >
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
@@ -263,12 +263,12 @@ async function AreaContent({
           {programList.length > 0 && (
             <nav
               aria-label="Filter this research area by program"
-              className="mt-6 flex flex-wrap items-center gap-2"
+              className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] sm:mt-6 sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
             >
               <Link
                 href={baseAreaPath}
                 aria-current={!isFiltered ? "true" : undefined}
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                   !isFiltered
                     ? "bg-edu-teal text-edu-cream shadow-sm"
                     : "border border-white/20 bg-[#0B464E] text-edu-cream hover:border-edu-gold hover:text-edu-gold"
@@ -296,7 +296,7 @@ async function AreaContent({
                     key={program.id}
                     href={`${baseAreaPath}?program=${encodeURIComponent(program.code)}`}
                     aria-current={isSelected ? "true" : undefined}
-                    className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors ${
+                    className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors ${
                       isSelected
                         ? "bg-edu-gold text-edu-teal shadow-sm"
                         : isFiltered
@@ -325,14 +325,14 @@ async function AreaContent({
       </section>
 
       {/* Main Warm Cream Canvas: Sticky 10-area sidebar + Study list */}
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[290px_1fr] lg:py-12">
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:gap-6 sm:px-6 sm:py-12 lg:grid-cols-[290px_1fr] lg:py-12">
         {/* Left sidebar: preserves ?program=CODE when hopping between clusters */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-[#E6E1D6] bg-white p-3 shadow-sm">
-            <p className="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-2xl border border-[#E6E1D6] bg-white p-2.5 shadow-sm sm:p-3">
+            <p className="px-2 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral sm:px-3">
               Browse by research area
             </p>
-            <ul className="space-y-1">
+            <ul className="flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] lg:block lg:space-y-1 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden">
               {areaList.map((area) => {
                 const isActive = area.id === currentArea.id;
                 const areaNum = String(area.sort_order).padStart(2, "0");
@@ -343,11 +343,11 @@ async function AreaContent({
                   : `/areas/${encodeURIComponent(area.slug)}`;
 
                 return (
-                  <li key={area.id}>
+                  <li key={area.id} className="shrink-0 lg:shrink">
                     <Link
                       href={areaHref}
                       aria-current={isActive ? "page" : undefined}
-                      className={`group flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold leading-snug transition-colors ${
+                      className={`group flex items-center justify-between gap-2 whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold leading-snug transition-colors lg:items-start lg:whitespace-normal lg:rounded-xl lg:px-3 lg:py-2.5 ${
                         isActive
                           ? "bg-edu-teal text-edu-cream shadow-sm"
                           : "text-edu-teal hover:bg-edu-cream-soft"
@@ -386,8 +386,8 @@ async function AreaContent({
         </aside>
 
         {/* Right study list */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="min-w-0 space-y-4">
+          <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
             <p className="text-xs font-semibold text-[#5E7478]">
               Showing <span className="font-bold text-edu-teal">{studyCountLabel}</span>{" "}
               in Area {numLabel}
@@ -461,9 +461,9 @@ async function AreaContent({
                   <li key={study.id}>
                     <Link
                       href={`/studies/${study.id}`}
-                      className="group flex items-start justify-between gap-4 rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:shadow-md sm:p-6"
+                      className="group flex items-start justify-between gap-3 rounded-2xl border border-[#E6E1D6] bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-edu-teal hover:shadow-md sm:gap-4 sm:p-6"
                     >
-                      <div className="flex min-w-0 flex-1 items-start gap-4">
+                      <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
                         <span
                           className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
                             isPeach

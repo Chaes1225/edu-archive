@@ -78,16 +78,16 @@ export function LoginForm({
   return (
     <div
       className={cn(
-        "rounded-2xl bg-white p-6 shadow-[0_20px_50px_-24px_rgba(7,59,66,0.38)] sm:p-8",
+        "auth-mobile-flat rounded-3xl border border-white/70 bg-white/80 p-6 shadow-[0_24px_60px_-30px_rgba(7,59,66,0.4)] backdrop-blur-sm sm:p-8",
         className,
       )}
       {...props}
     >
       <div className="mb-6">
-        <h1 className="font-editorial text-[2.25rem] font-normal leading-none tracking-normal text-edu-teal">
+        <h1 className="font-editorial text-[2.5rem] font-normal leading-none tracking-normal text-edu-teal">
           Sign in
         </h1>
-        <p className="mt-2 text-pretty text-xs text-[#5E7478] sm:text-sm">
+        <p className="mt-2 text-pretty text-xs text-[#4D6468] sm:text-sm">
           Enter your email and password to sign in.
         </p>
       </div>
@@ -127,7 +127,7 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+            className="w-full rounded-full border border-[#E4DDD0] bg-white px-4 py-2.5 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
           />
         </div>
 
@@ -155,7 +155,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-xl border border-[#E0DBD0] bg-[#FBF9F4] px-3.5 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
+              className="w-full rounded-full border border-[#E4DDD0] bg-white px-4 py-2.5 pr-11 text-sm text-edu-teal placeholder:text-[#5E7478] focus:border-edu-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-edu-gold"
             />
             <button
               type="button"
@@ -175,7 +175,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-edu-teal px-5 py-2.5 text-sm font-bold text-edu-cream shadow-sm transition-colors hover:bg-edu-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-60"
+          className="edu-press mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-edu-teal px-5 py-3 text-sm font-bold text-edu-cream shadow-sm hover:bg-edu-teal-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-edu-teal focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:opacity-60 disabled:hover:transform-none"
         >
           {isLoading ? (
             <>
@@ -191,7 +191,7 @@ export function LoginForm({
         </button>
       </form>
 
-      <p className="mt-6 border-t border-[#EFEAE0] pt-5 text-center text-xs text-[#5E7478] sm:text-sm">
+      <p className="mt-6 border-t border-[#EFEAE0] pt-5 text-center text-xs text-[#4D6468] sm:text-sm">
         New to EDU Archive?{" "}
         <Link
           href={signUpHref}

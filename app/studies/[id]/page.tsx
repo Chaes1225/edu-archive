@@ -238,7 +238,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
     <>
       {/* V4 Soft Mint Record Header */}
       <section className="border-b border-[#CBE0DC] bg-edu-mint text-edu-teal">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-12">
           {/* Breadcrumb */}
           <nav
             aria-label="Breadcrumb"
@@ -339,13 +339,13 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
       </section>
 
       {/* Main Warm Cream Content Grid */}
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_320px] lg:gap-8 lg:py-12">
+      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:gap-6 sm:px-6 sm:py-10 lg:grid-cols-[1fr_320px] lg:gap-8 lg:py-12">
         {/* Left column: Abstract, Keywords, Inline Citation, Related */}
         <div className="edu-fade-up space-y-6">
           {/* Abstract */}
           <section
             aria-labelledby="abstract-heading"
-            className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm sm:p-8"
+            className="rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-sm sm:p-8"
           >
             <h2
               id="abstract-heading"
@@ -374,7 +374,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
           {keywords.length > 0 && (
             <section
               aria-labelledby="keywords-heading"
-              className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-sm sm:p-6"
             >
               <div className="flex items-center gap-2">
                 <Tag aria-hidden="true" className="h-4 w-4 text-edu-coral" />
@@ -469,7 +469,7 @@ async function StudyDetailContent({ params }: { params: StudyPageParams }) {
 
         {/* Right column: Sticky action & record metadata card */}
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-[#E6E1D6] bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-[#E6E1D6] bg-white p-5 shadow-sm sm:p-6">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-edu-coral">
               Full text &amp; library
             </p>

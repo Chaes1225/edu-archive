@@ -5,6 +5,7 @@ import { Archive } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNavLinks } from "@/components/site-nav-links";
 import { HeaderUserActions } from "@/components/header-user-actions";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 
 async function HeaderAuthSection() {
   // Run this on every request, not during prerender. Supabase auth reads the
@@ -72,8 +73,9 @@ function NavLinksFallback() {
 
 export function SiteHeader() {
   return (
+    <>
     <header className="sticky top-0 z-40 w-full border-b border-[#E6E1D6] bg-edu-cream text-edu-teal">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 md:h-[72px] md:gap-4">
         {/* V4 brand lockup */}
         <Link href="/" className="group flex min-w-0 items-center gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-edu-teal text-edu-gold shadow-sm transition-colors group-hover:bg-edu-teal-dark">
@@ -109,12 +111,8 @@ export function SiteHeader() {
         </Suspense>
       </div>
 
-      {/* Mobile navigation row */}
-      <div className="border-t border-[#EAE5DA] px-4 py-1 md:hidden">
-        <Suspense fallback={<NavLinksFallback />}>
-          <SiteNavLinks />
-        </Suspense>
-      </div>
     </header>
+    <MobileTabBar />
+    </>
   );
 }
