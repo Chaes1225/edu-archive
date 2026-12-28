@@ -32,14 +32,14 @@ const TABS = [
   },
 ];
 
-export function MobileTabBar() {
-  const pathname = usePathname();
-
+// pathname is null in the prerender fallback: no tab is marked active yet.
+function TabBar({ pathname }: { pathname: string | null }) {
   // Admin, auth and protected pages keep their own navigation.
   if (
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/auth") ||
-    pathname.startsWith("/protected")
+    pathname &&
+    (pathname.startsWith("/admin") ||
+      pathname.startsWith("/auth") ||
+      pathname.startsWith("/protected"))
   ) {
     return null;
   }
@@ -51,7 +51,7 @@ export function MobileTabBar() {
     >
       <ul className="mx-auto flex max-w-md items-stretch">
         {TABS.map(({ label, href, icon: Icon, match }) => {
-          const isActive = match(pathname);
+          const isActive = pathname ? match(pathname) : false;
           return (
             <li key={href} className="flex-1">
               <Link
@@ -82,4 +82,14 @@ export function MobileTabBar() {
       </ul>
     </nav>
   );
+}
+
+export function MobileTabBar() {
+  const pathname = usePathname();
+  return <TabBar pathname={pathname} />;
+}
+
+// Shown while the real bar streams in, so prerendered pages do not wait.
+export function MobileTabBarFallback() {
+  return <TabBar pathname={null} />;
 }

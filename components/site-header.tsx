@@ -5,7 +5,7 @@ import { Archive } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SiteNavLinks } from "@/components/site-nav-links";
 import { HeaderUserActions } from "@/components/header-user-actions";
-import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { MobileTabBar, MobileTabBarFallback } from "@/components/mobile-tab-bar";
 
 async function HeaderAuthSection() {
   // Run this on every request, not during prerender. Supabase auth reads the
@@ -112,7 +112,10 @@ export function SiteHeader() {
       </div>
 
     </header>
-    <MobileTabBar />
+    {/* usePathname() must sit inside Suspense so prerendered pages can build */}
+    <Suspense fallback={<MobileTabBarFallback />}>
+      <MobileTabBar />
+    </Suspense>
     </>
   );
 }
